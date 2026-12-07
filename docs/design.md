@@ -58,11 +58,13 @@ status → tone mapping lives in `src/components/ui/badge.tsx`.
 - **Conversation detail:** the escalation is now an approval record — reason, proposed action, order, amount, opened — with the decision buttons in a footer; tool calls are a numbered trace with duration and an outcome in audit language (Executed / Blocked by rule / Failed); customer as a definition list.
 - **/demo/injection:** attempt (quoted, red edge), decision (definition list: tool requested, rule applied, human approval, money moved, reply) and the audit record as a timestamped table.
 
-Screenshots: `docs/screenshots/design-before-*.png` and `design-after-*.png`, captured from a
-production build with `scripts/capture-design-screens.mjs`.
+Screenshots: `docs/screenshots/design-before-*.png` and `design-after-*.png` (plus
+`design-after-chat-mobile.png`, 390px), captured from a production build with
+`scripts/capture-design-screens.mjs`.
+
+- **Landing (`/`):** the AD monogram replaces the sparkle icon; the rounded pill label becomes plain accent text; hero left-aligned; "How it works" as one ruled, numbered row; features as a ruled grid without decorative icons; square buttons.
+- **Open Graph image:** no gradient — light surface, 8px accent rule, AD monogram, three plain facts in a ruled row. The image renderer cannot read the app's woff2 fonts, so it uses its bundled neutral sans, not IBM Plex (no font file added).
 
 ## Not changed
 
-Business rules, routes, functional copy and behaviour tests. The landing page (`/`) and the Open
-Graph image were not redesigned: they pick up the new colours and type but keep their old layout,
-icons and (OG image) gradient.
+Business rules, routes, functional copy and behaviour tests.
