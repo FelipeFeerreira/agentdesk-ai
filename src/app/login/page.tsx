@@ -2,9 +2,14 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth/session";
 import { LoginForm } from "./login-form";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ expired?: string }>;
+}) {
   const session = await getCurrentSession();
   if (session) redirect("/overview");
+  const { expired } = await searchParams;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--background)] px-4">
@@ -19,6 +24,14 @@ export default async function LoginPage() {
           <h1 className="text-xl font-semibold text-ink-900">AgentDesk AI</h1>
           <p className="mt-1 text-sm text-ink-500">Sign in to your workspace</p>
         </div>
+        {expired && (
+          <p
+            role="status"
+            className="mb-4 rounded-md border border-ink-200 border-l-[3px] border-l-amber-500 bg-white px-3 py-2 text-[13px] text-ink-700"
+          >
+            Your session is no longer valid (the workspace was reset). Sign in again.
+          </p>
+        )}
         <LoginForm />
         <p className="mt-6 text-center text-xs text-ink-400">
           Demo credentials: admin@agentdesk.ai / admin123

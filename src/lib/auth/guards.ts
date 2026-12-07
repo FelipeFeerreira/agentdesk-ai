@@ -1,11 +1,16 @@
 import { redirect } from "next/navigation";
-import { getCurrentSession } from "./session";
+import { resolveSession, SESSION_EXPIRED_PATH } from "./session";
 import type { SessionPayload } from "./session";
 
+/**
+ * The signed-in user, or a redirect: no cookie → /login; a cookie for a user
+ * or org that no longer exists → clear it, then /login. Never an empty page
+ * rendered for an orphan orgId.
+ */
 export async function requireUser(): Promise<SessionPayload> {
-  const session = await getCurrentSession();
-  if (!session) redirect("/login");
-  return session;
+  const lookup = await resolveSession();
+  if (lookup.status === "valid") return lookup.session;
+  redirect(lookup.status === "stale" ? SESSION_EXPIRED_PATH : "/login");
 }
 
 export async function requireRole(
