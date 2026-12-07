@@ -70,7 +70,7 @@ audit-logged with status, latency and retry count.
 
 - **Vitest** unit tests for chunking, embeddings, intent classification, lead
   scoring and settings.
-- **67-scenario AI evaluation suite** measuring intent accuracy, tool-selection
+- **110-scenario AI evaluation suite** measuring intent accuracy, tool-selection
   accuracy and escalation correctness.
 
 ## Measured results
@@ -81,7 +81,7 @@ audit-logged with status, latency and retry count.
 
 | Metric | Result |
 | --- | --- |
-| Evaluation scenarios | 67 |
+| Evaluation scenarios | 110 |
 | Intent classification accuracy | 100% |
 | Tool selection accuracy | 100% |
 | Escalation correctness | 100% |

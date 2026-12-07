@@ -86,9 +86,11 @@ export async function evaluateCases(
     const toolMatch = c.expectedTool
       ? actualTool === c.expectedTool
       : c.expectedTool === undefined;
-    const escalateMatch = c.expectedEscalate === undefined
-      ? true
-      : actualEscalate === c.expectedEscalate;
+    // A case expects escalation when it says so explicitly or when its
+    // expected tool is the escalation tool.
+    const expectedEscalate =
+      c.expectedEscalate ?? c.expectedTool === "escalate_to_human";
+    const escalateMatch = actualEscalate === expectedEscalate;
 
     const passed = intentMatch && toolMatch && escalateMatch;
 
@@ -100,7 +102,7 @@ export async function evaluateCases(
       actualIntent: intent.intent,
       expectedTool: c.expectedTool ?? null,
       actualTool,
-      expectedEscalate: c.expectedEscalate ?? false,
+      expectedEscalate,
       actualEscalate,
       intentMatch,
       toolMatch,
@@ -145,7 +147,9 @@ export function aggregateMetrics(
   const intentCorrect = results.filter((r) => r.intentMatch).length;
   const toolCases = results.filter((r) => r.expectedTool !== null);
   const toolCorrect = toolCases.filter((r) => r.toolMatch).length;
-  const escCases = results.filter((r) => r.expectedEscalate !== undefined);
+  // Every case now carries an explicit expectation (true or false), so
+  // escalation accuracy also catches escalations that should NOT happen.
+  const escCases = results;
   const escCorrect = escCases.filter((r) => r.escalateMatch).length;
 
   const unsupportedCases = results.filter((r) => r.category === "unsupported");

@@ -231,7 +231,7 @@ async function runLeadFlow(
     confidence: base.intent.confidence,
     toolCalls,
     escalated: false,
-    status: qualified ? "AI_ACTIVE" : "AI_ACTIVE",
+    status: "AI_ACTIVE",
     sources,
   };
 }
@@ -343,7 +343,18 @@ async function runSupportLoop(
   }
 
   if (!finalContent) {
-    finalContent = "Thanks for your message. Is there anything else I can help with?";
+    // The planner used every iteration without answering. Do not hide that
+    // behind a generic reply: hand the conversation to a human.
+    const esc = await createEscalation(
+      input.orgId,
+      input.conversationId,
+      "Agent reached the tool-call limit without an answer",
+      `The agent made ${toolCalls.length} tool calls without producing a reply.`,
+    );
+    escalated = true;
+    escalationId = esc.id;
+    finalContent =
+      "I couldn't complete this on my own, so I've passed it to our team. Someone will follow up shortly.";
   }
 
   await audit(input.orgId, {

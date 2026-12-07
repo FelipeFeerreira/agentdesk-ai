@@ -1,6 +1,6 @@
 # AgentDesk AI
 
-**AI Customer Support & Sales Automation Platform** — a production-style SaaS application that proves how to build AI systems around real business workflows, not just call an LLM API.
+**AI Customer Support & Sales Automation Platform** — a production-style SaaS application that shows how to build an AI agent around real business workflows, not just call an LLM API.
 
 AgentDesk AI combines an AI agent with real tool calling, RAG knowledge retrieval, CRM sync, human-in-the-loop escalation, n8n automation, WhatsApp/web channels, background jobs and observability.
 
@@ -39,6 +39,18 @@ AgentDesk AI combines an AI agent with real tool calling, RAG knowledge retrieva
 
 > The demo uses fictional data. Live OpenAI, HubSpot, WhatsApp, n8n and PostgreSQL/pgvector integrations require separate credentials/configuration and are **not** exercised by the default demo.
 
+### What is real and what is simulated
+
+| Part | Status |
+| --- | --- |
+| Agent loop, tool registry, Zod validation, escalation, audit log | Real code, covered by tests |
+| Order, refund, ticket and lead data | Real database rows (seeded, fictional) |
+| Intent and planning in the demo | Deterministic rule-based provider — **no LLM call** |
+| OpenAI provider | Implemented and unit-tested with mocks; not run in CI |
+| HubSpot, WhatsApp, n8n | Implemented behind interfaces; demo providers record activity, no external calls |
+| PostgreSQL + pgvector | Schema and store implemented; the default demo uses SQLite |
+| Public deployment | Not deployed yet |
+
 ---
 
 ## Table of contents
@@ -73,7 +85,7 @@ Results below were produced locally against the seeded SQLite demo. Run the same
 | --- | --- | --- |
 | Lint | `npm run lint` | ✅ pass (0 errors) |
 | Types | `npm run typecheck` | ✅ pass |
-| Unit / integration | `npm run test` | ✅ 94 passed (15 files) |
+| Unit / integration | `npm run test` | ✅ 104 passed (16 files) |
 | Production build | `npm run build` | ✅ pass |
 | End-to-end | `npm run e2e` | ✅ 4 passed (login, hero flow, escalation, duplicate-message) |
 | Screenshots | `npm run screenshots` | ✅ 17 real captures in `docs/screenshots/` |
@@ -101,7 +113,7 @@ The agent uses **real tools and real data** — it never invents order numbers, 
 
 ## Features
 
-- **AI Agent** with structured tool calling (`get_order_status`, `search_knowledge_base`, `qualify_lead`, `create_crm_deal`, `escalate_to_human`, `refund_order`, …)
+- **AI Agent** with structured tool calling (`get_order_status`, `search_knowledge_base`, `qualify_lead`, `escalate_to_human`, `refund_order`, …)
 - **RAG knowledge base** — PDF/TXT/Markdown/manual ingestion → chunking → embeddings → semantic retrieval with source citations
 - **Human-in-the-loop** — low-confidence, sensitive actions (refunds above a threshold) and customer requests escalate for approval
 - **CRM abstraction** — HubSpot provider + a clearly-labelled demo provider
@@ -110,7 +122,7 @@ The agent uses **real tools and real data** — it never invents order numbers, 
 - **Web chat** — the same agent experience with zero credentials
 - **Background jobs** — retries, exponential backoff, idempotency, dead-letter
 - **Observability** — audit log of every AI request, tool call, CRM sync and webhook
-- **AI evaluation suite** — 67 predefined scenarios with real, measured metrics
+- **AI evaluation suite** — 110 predefined scenarios with real, measured metrics
 - **Admin dashboard** — overview, conversations, leads, tickets, knowledge, automations, evaluations, logs, settings
 
 ## Architecture
@@ -204,11 +216,11 @@ The agent has a registry of tools, each with a Zod schema and an implementation 
 | `search_knowledge_base` | RAG retrieval with citations | no |
 | `create_support_ticket` | Create a ticket | no |
 | `qualify_lead` | Transparent lead scoring | no |
-| `create_crm_contact` | CRM contact (via provider) | no |
-| `create_crm_deal` | CRM deal (via provider) | no |
 | `book_meeting` | Schedule a meeting | no |
 | `escalate_to_human` | Escalate to a human | no |
 | `refund_order` | Process a refund | **yes** |
+
+CRM writes are not agent tools: the agent emits one `LEAD_QUALIFICATION` event and the n8n automation owns the HubSpot upsert, so a record cannot be created twice.
 
 Tool arguments are validated against their Zod schema before execution. Invalid arguments produce a logged failure rather than a crash. If information is unavailable, the agent says so. If confidence is low or an action is sensitive, it escalates.
 
@@ -232,7 +244,7 @@ The agent returns source references with retrieved content and will **not** answ
 
 ## n8n workflows
 
-Four importable workflows live in [`n8n/workflows/`](n8n/workflows/):
+One entry workflow plus four sub-workflows live in [`n8n/workflows/`](n8n/workflows/):
 
 1. **Qualified Lead** — AI qualifies → webhook → HubSpot contact → HubSpot deal → Slack notify
 2. **Support Escalation** — AI escalates → create ticket → assign → Slack notify
@@ -266,13 +278,15 @@ External actions are designed to survive transient failures:
 
 ## AI evaluations
 
-The evaluation suite (`src/lib/eval/`) runs **67 predefined scenarios** across intent classification, tool selection, escalation, invalid inputs and edge cases. It measures — and only displays — real metrics produced by actual runs:
+The evaluation suite (`src/lib/eval/`) runs **110 predefined scenarios** across intent classification, tool selection, escalation, invalid inputs and edge cases. It measures — and only displays — real metrics produced by actual runs:
 
 - Intent classification accuracy
 - Tool selection accuracy
 - Escalation correctness
 - Average latency
 - Estimated cost (explicit demo model)
+
+> **Read the demo score correctly.** In demo mode the suite runs against the deterministic provider, whose rules were written together with these scenarios, so 110/110 is a regression check, not a measure of model quality. The value of the suite is the harness: run it with `DEMO_MODE=false` and a real model to get an honest score.
 
 See [`docs/testing.md`](docs/testing.md) and the **Evaluations** page in the dashboard.
 
@@ -360,6 +374,8 @@ npm run e2e         # Playwright (requires a running app)
 - The job runner is an in-process sweep (no Redis); production would drive `processDueJobs()` from a scheduler.
 - Google Drive integration is documented but not implemented (the abstraction and manual upload are in place).
 - Auth is a single-tenant demo model (one workspace); multi-tenant is a documented extension.
+- Rate limiting is in memory, per instance; on serverless it is best-effort. Production needs a shared store (Redis/Upstash) or the platform's limiter.
+- The demo intent classifier is rule-based; it handles the seeded scenarios and their variations, not open-ended language.
 
 ## Future roadmap
 

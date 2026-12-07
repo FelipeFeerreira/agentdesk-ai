@@ -56,14 +56,19 @@ function backoffMs(attempt: number): number {
 }
 
 export async function processJob(runId: string): Promise<WorkflowRun> {
-  const run = await prisma.workflowRun.findUnique({ where: { id: runId } });
-  if (!run) throw new Error(`WorkflowRun ${runId} not found`);
-  if (run.status === "COMPLETED") return run;
+  const current = await prisma.workflowRun.findUnique({ where: { id: runId } });
+  if (!current) throw new Error(`WorkflowRun ${runId} not found`);
+  if (current.status === "COMPLETED") return current;
 
-  await prisma.workflowRun.update({
-    where: { id: run.id },
+  // Atomic claim: only one worker can move the row out of PENDING/RETRYING.
+  // A second sweep that read the same row gets count === 0 and skips it.
+  const claimed = await prisma.workflowRun.updateMany({
+    where: { id: current.id, status: { in: ["PENDING", "RETRYING"] } },
     data: { status: "PROCESSING", attempts: { increment: 1 } },
   });
+  if (claimed.count === 0) return current;
+  // Re-read so `attempts` reflects this attempt (avoids an off-by-one retry).
+  const run = await prisma.workflowRun.findUniqueOrThrow({ where: { id: current.id } });
 
   try {
     const result = await executeHandler(run);

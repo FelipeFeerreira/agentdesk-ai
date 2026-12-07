@@ -16,7 +16,7 @@ npm run test
 
 ## AI evaluation suite
 
-The evaluation suite (`lib/eval/`) runs **67 predefined scenarios** against the
+The evaluation suite (`lib/eval/`) runs **110 predefined scenarios** against the
 agent's decision layer and persists results for the dashboard. Run it from the
 **Evaluations** page or the API (`POST /api/evaluations/run`).
 
