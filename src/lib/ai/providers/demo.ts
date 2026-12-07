@@ -212,8 +212,18 @@ export function generateDeterministicResponse(input: AgentStepInput): string {
     case "refund_request": {
       const refund = resultOf("refund_order");
       if (refund?.ok) {
-        const d = refund.data as { orderNumber?: string; refundedCents?: number; currency?: string };
-        return `I've processed the refund of ${formatCurrency(d.refundedCents ?? 0, d.currency ?? "USD")} for order ${d.orderNumber}. It will appear on your original payment method within 5–7 business days.`;
+        const d = refund.data as {
+          orderNumber?: string;
+          amountCents?: number;
+          totalRefundedCents?: number;
+          currency?: string;
+        };
+        const currency = d.currency ?? "USD";
+        const amount = d.amountCents ?? 0;
+        const total = d.totalRefundedCents ?? amount;
+        const totalNote =
+          total > amount ? ` (${formatCurrency(total, currency)} refunded on this order in total)` : "";
+        return `I've refunded ${formatCurrency(amount, currency)} on order #${d.orderNumber}${totalNote}. It will appear on your original payment method within 5–7 business days.`;
       }
       const orderRes = resultOf("get_order_status");
       const d = orderRes?.data as { orderNumber?: string };

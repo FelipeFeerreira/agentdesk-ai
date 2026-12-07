@@ -339,7 +339,7 @@ async function main() {
       {
         conversationId: c6.id,
         role: "ASSISTANT",
-        content: `I've processed the refund of ${money(o4781.refundedCents)} for order 4781. It will appear on your original payment method within 5–7 business days.`,
+        content: `I've refunded ${money(o4781.refundedCents)} on order #4781. It will appear on your original payment method within 5–7 business days.`,
       },
     ],
   });
@@ -357,7 +357,7 @@ async function main() {
         conversationId: c6.id,
         name: "refund_order",
         arguments: JSON.stringify({ orderNumber: "4781", amountCents: o4781.refundedCents, reason: "Item out of stock" }),
-        result: JSON.stringify({ ok: true, data: { orderNumber: "4781", refundedCents: o4781.refundedCents, remainingCents: o4781.totalCents - o4781.refundedCents, status: o4781.status, currency: o4781.currency, simulated: true } }),
+        result: JSON.stringify({ ok: true, data: { orderNumber: "4781", amountCents: o4781.refundedCents, totalRefundedCents: o4781.refundedCents, refundedCents: o4781.refundedCents, remainingCents: o4781.totalCents - o4781.refundedCents, status: o4781.status, currency: o4781.currency, simulated: true } }),
         status: "SUCCESS",
         durationMs: 31,
       },

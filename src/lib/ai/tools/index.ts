@@ -335,6 +335,12 @@ export const tools: ToolDefinition[] = [
 
       return ok({
         orderNumber: a.orderNumber,
+        // This refund. Previously only the running total was returned, and
+        // replies reported it as if it were the amount just refunded.
+        amountCents: a.amountCents,
+        // Running total refunded on the order after this refund.
+        totalRefundedCents: outcome.refundedCents,
+        /** @deprecated same as totalRefundedCents; kept for existing consumers. */
         refundedCents: outcome.refundedCents,
         remainingCents: outcome.remainingCents,
         status: outcome.status,
