@@ -15,7 +15,8 @@
     "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
     "prisma:pg:schema": "node scripts/generate-postgres-schema.mjs",
     "screenshots": "node scripts/capture-portfolio-screenshots.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "dev:demo": "next dev -p 3005"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -25,7 +26,7 @@
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.12",
     "lucide-react": "^1.52.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "openai": "^7.28.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
