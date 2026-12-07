@@ -44,7 +44,8 @@ export interface IntentResult {
 export type StepDecision =
   | { type: "tool_call"; tool: string; args: Record<string, unknown> }
   | { type: "respond"; content: string }
-  | { type: "escalate"; reason: string; summary: string };
+  /** `reply`: optional customer-facing text; the agent's default is used otherwise. */
+  | { type: "escalate"; reason: string; summary: string; reply?: string };
 
 export interface RetrievedSource {
   chunkId: string;

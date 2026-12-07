@@ -323,6 +323,7 @@ async function runSupportLoop(
       escalated = true;
       escalationId = esc.id;
       finalContent =
+        decision.reply ??
         "This request needs a quick review from our team before I can complete it. A member of our team will be in touch shortly.";
       break;
     }
@@ -523,6 +524,14 @@ async function createEscalation(
     type: "SUPPORT_ESCALATION",
     idempotencyKey: `escalation:${escalation.id}`,
     payload: { conversationId, escalationId: escalation.id, reason, summary, priority: "HIGH" },
+  });
+  // Every hand-off to a human is on the audit trail.
+  await audit(orgId, {
+    event: "escalation.created",
+    integration: "CORE",
+    conversationId,
+    status: "NEEDS_REVIEW",
+    metadata: { escalationId: escalation.id, reason },
   });
   return escalation;
 }

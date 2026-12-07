@@ -150,7 +150,17 @@ export function planDeterministic(input: AgentStepInput): StepDecision {
         };
       }
       if (!refundRes?.ok) {
-        return { type: "respond", content: "I wasn't able to process that refund automatically, so I've flagged it for our team to review." };
+        // The tool refused (cancelled order, amount above the remaining
+        // balance, ...). Hand it to a person for real and say why — never
+        // claim a review that does not exist.
+        const why = refundRes?.error ?? "The refund was rejected.";
+        const orderNumber = (orderRes.data as { orderNumber?: string })?.orderNumber ?? "?";
+        return {
+          type: "escalate",
+          reason: "Refund could not be processed",
+          summary: `Customer asked for a refund of ${(amount / 100).toFixed(2)} on order ${orderNumber}. The refund tool rejected it: ${why}`,
+          reply: `I couldn't process that refund: ${why} I've opened a review with our team, and someone will follow up shortly.`,
+        };
       }
       return { type: "respond", content: "" };
     }
