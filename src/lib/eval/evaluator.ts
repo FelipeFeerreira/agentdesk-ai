@@ -21,6 +21,23 @@ export interface EvalCaseResult {
   latencyMs: number;
 }
 
+/** Per-category slice of a run; null where the category has no such cases. */
+export interface EvalCategoryMetrics {
+  category: string;
+  cases: number;
+  passed: number;
+  intentAccuracy: number;
+  toolAccuracy: number | null;
+  ragSuccessRate: number | null;
+}
+
+export interface RagRetrievalResult {
+  total: number;
+  success: number;
+  /** One entry per knowledge-base case, to break RAG down by category. */
+  cases?: { name: string; category: string; success: boolean }[];
+}
+
 export interface EvalRunMetrics {
   total: number;
   passed: number;
@@ -40,6 +57,8 @@ export interface EvalRunMetrics {
   estimatedCostUsd: number | null;
   provider: string;
   mode: "demo" | "live";
+  /** Same measures per scenario category (absent on runs recorded before it existed). */
+  byCategory?: EvalCategoryMetrics[];
 }
 
 // Tools that read/write real business data — out-of-scope requests must not reach these.
@@ -123,23 +142,45 @@ export async function evaluateCases(
 export async function evaluateRagRetrieval(
   orgId: string,
   cases: EvalCase[],
-): Promise<{ total: number; success: number }> {
+): Promise<RagRetrievalResult> {
   const ragCases = cases.filter((c) => c.expectedTool === RAG_TOOL);
-  let success = 0;
+  const perCase: NonNullable<RagRetrievalResult["cases"]> = [];
   for (const c of ragCases) {
+    let ok = false;
     try {
       const { chunks } = await retrieveChunks(orgId, c.input);
-      if (chunks.length > 0) success += 1;
+      ok = chunks.length > 0;
     } catch {
       // a retrieval error counts as a failure for this case
     }
+    perCase.push({ name: c.name, category: c.category, success: ok });
   }
-  return { total: ragCases.length, success };
+  return { total: ragCases.length, success: perCase.filter((c) => c.success).length, cases: perCase };
+}
+
+export function metricsByCategory(
+  results: EvalCaseResult[],
+  rag: RagRetrievalResult,
+): EvalCategoryMetrics[] {
+  const categories = [...new Set(results.map((r) => r.category))].sort();
+  return categories.map((category) => {
+    const rs = results.filter((r) => r.category === category);
+    const toolCases = rs.filter((r) => r.expectedTool !== null);
+    const ragCases = (rag.cases ?? []).filter((c) => c.category === category);
+    return {
+      category,
+      cases: rs.length,
+      passed: rs.filter((r) => r.passed).length,
+      intentAccuracy: round(rs.filter((r) => r.intentMatch).length / rs.length),
+      toolAccuracy: toolCases.length ? round(toolCases.filter((r) => r.toolMatch).length / toolCases.length) : null,
+      ragSuccessRate: ragCases.length ? round(ragCases.filter((c) => c.success).length / ragCases.length) : null,
+    };
+  });
 }
 
 export function aggregateMetrics(
   results: EvalCaseResult[],
-  rag: { total: number; success: number },
+  rag: RagRetrievalResult,
   provider: LLMProvider,
 ): EvalRunMetrics {
   const total = results.length;
@@ -184,6 +225,7 @@ export function aggregateMetrics(
     estimatedCostUsd,
     provider: provider.name,
     mode: provider.isDemo ? "demo" : "live",
+    byCategory: metricsByCategory(results, rag),
   };
 }
 

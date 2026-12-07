@@ -69,6 +69,22 @@ export default async function EvalRunDetailPage({
         </div>
       )}
 
+      {metrics?.byCategory && metrics.byCategory.length > 0 && (
+        <Card className="mt-6 overflow-hidden">
+          <Table headers={["Category", "Passed", "Intent", "Tool", "RAG retrieval"]}>
+            {metrics.byCategory.map((c) => (
+              <Row key={c.category}>
+                <Cell className="text-ink-700">{c.category.replace(/_/g, " ")}</Cell>
+                <Cell className="tabular text-ink-700">{`${c.passed}/${c.cases}`}</Cell>
+                <Cell className="tabular text-ink-600">{pct(c.intentAccuracy)}</Cell>
+                <Cell className="tabular text-ink-600">{pct(c.toolAccuracy)}</Cell>
+                <Cell className="tabular text-ink-600">{pct(c.ragSuccessRate)}</Cell>
+              </Row>
+            ))}
+          </Table>
+        </Card>
+      )}
+
       <Card className="mt-6 overflow-hidden">
         <Table headers={["Scenario", "Category", "Intent", "Tool", "Result"]}>
           {run.cases.map((c) => (
@@ -88,6 +104,10 @@ export default async function EvalRunDetailPage({
       </Card>
     </>
   );
+}
+
+function pct(n: number | null): string {
+  return n == null ? "—" : `${Math.round(n * 100)}%`;
 }
 
 function safeParse<T>(raw: string): T | null {
