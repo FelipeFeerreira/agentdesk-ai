@@ -35,9 +35,12 @@ interface RawUsage {
 function getClient(): OpenAI | null {
   const key = process.env.OPENAI_API_KEY;
   if (!key) return null;
+  const timeout = Number(process.env.OPENAI_TIMEOUT_MS);
   return new OpenAI({
     apiKey: key,
     ...(process.env.OPENAI_BASE_URL ? { baseURL: process.env.OPENAI_BASE_URL } : {}),
+    // Optional per-request timeout (ms); the SDK default applies when unset.
+    ...(Number.isFinite(timeout) && timeout > 0 ? { timeout } : {}),
   });
 }
 

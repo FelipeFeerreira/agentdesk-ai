@@ -16,7 +16,8 @@
     "prisma:pg:schema": "node scripts/generate-postgres-schema.mjs",
     "screenshots": "node scripts/capture-portfolio-screenshots.mjs",
     "e2e": "playwright test",
-    "dev:demo": "next dev -p 3005"
+    "dev:demo": "next dev -p 3005",
+    "eval:live": "tsx scripts/eval-live.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

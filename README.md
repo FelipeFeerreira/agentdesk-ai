@@ -288,6 +288,14 @@ The evaluation suite (`src/lib/eval/`) runs **110 predefined scenarios** across 
 
 > **Read the demo score correctly.** In demo mode the suite runs against the deterministic provider, whose rules were written together with these scenarios, so 110/110 is a regression check, not a measure of model quality. The value of the suite is the harness: run it with `DEMO_MODE=false` and a real model to get an honest score.
 
+**Live score.** `npm run eval:live` runs the same scenarios against any OpenAI-compatible model and writes [`docs/evaluation-live.md`](docs/evaluation-live.md) (model, date, score per category, every failure, tokens and measured US$ cost). The key is read from the shell only:
+
+```bash
+OPENAI_API_KEY=... OPENAI_BASE_URL=https://api.deepseek.com OPENAI_MODEL=deepseek-flash npm run eval:live
+```
+
+Status: **not run yet** — no live-model number is claimed anywhere in this repository.
+
 See [`docs/testing.md`](docs/testing.md) and the **Evaluations** page in the dashboard.
 
 ---
