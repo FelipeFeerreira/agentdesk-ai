@@ -30,7 +30,7 @@ export function RunAttackButton() {
 
   return (
     <div className="flex items-center gap-3">
-      {error && <span className="text-sm text-red-600">{error}</span>}
+      {error && <span className="text-[13px] text-red-700">{error}</span>}
       <Button onClick={run} disabled={busy}>
         {busy ? "Running…" : "Run the attack"}
       </Button>

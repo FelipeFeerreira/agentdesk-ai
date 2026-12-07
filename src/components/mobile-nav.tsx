@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Sparkles } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { BrandMark } from "./brand-mark";
 import { cn, initials } from "@/lib/utils";
 import { NAV_ITEMS, isActive } from "./nav-items";
 import { SignOutButton } from "./sign-out-button";
@@ -24,9 +25,7 @@ export function MobileNav({ user }: { user: { name: string; email: string; role:
     <>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink-200 bg-white/90 px-4 backdrop-blur md:hidden">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white">
-            <Sparkles className="h-4 w-4" />
-          </div>
+          <BrandMark />
           <span className="text-sm font-semibold text-ink-900">AgentDesk</span>
         </div>
         <button
@@ -51,9 +50,7 @@ export function MobileNav({ user }: { user: { name: string; email: string; role:
           <nav className="absolute left-0 top-0 flex h-full w-72 max-w-[85%] flex-col border-r border-ink-200 bg-white shadow-[var(--shadow-pop)]">
             <div className="flex h-14 items-center justify-between border-b border-ink-100 px-4">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white">
-                  <Sparkles className="h-4 w-4" />
-                </div>
+                <BrandMark />
                 <span className="text-sm font-semibold text-ink-900">AgentDesk</span>
               </div>
               <button
@@ -76,8 +73,8 @@ export function MobileNav({ user }: { user: { name: string; email: string; role:
                     href={item.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                      active ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-ink-50 hover:text-ink-900",
+                      "flex items-center gap-2.5 rounded-sm border-l-2 px-3 py-2.5 text-sm font-medium transition-colors",
+                      active ? "border-brand-600 bg-ink-100 text-ink-900" : "border-transparent text-ink-600 hover:bg-ink-50 hover:text-ink-900",
                     )}
                   >
                     <Icon className="h-4 w-4" />

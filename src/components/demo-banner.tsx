@@ -7,9 +7,12 @@ export async function DemoBanner() {
   if (demos.length === 0) return null;
 
   return (
-    <div className="mb-6 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
-      <span className="font-semibold">Demo workspace</span>
-      <span className="text-amber-700">
+    <div
+      role="note"
+      className="mb-5 flex items-start gap-2 rounded-md border border-ink-200 border-l-[3px] border-l-amber-500 bg-white px-4 py-2 text-[13px] text-ink-700"
+    >
+      <span className="font-semibold text-ink-900">Demo workspace</span>
+      <span>
         — running in demo mode. Simulated integrations: {demos.join(", ")}. No real external
         calls are made.
       </span>

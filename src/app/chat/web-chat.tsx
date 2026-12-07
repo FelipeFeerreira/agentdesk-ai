@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sparkles, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -115,12 +115,12 @@ export function WebChat() {
       <div className="flex-1 overflow-y-auto px-4 py-4 thin-scroll">
         {!started && (
           <div className="space-y-2">
-            <p className="text-sm text-ink-500">Try one of these demo scenarios:</p>
+            <p className="text-[13px] text-ink-500">Try one of these demo scenarios:</p>
             {SUGGESTIONS.map((s) => (
               <button
                 key={s}
                 onClick={() => send(s)}
-                className="block w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-left text-sm text-ink-700 transition-colors hover:border-brand-300 hover:bg-brand-50"
+                className="block w-full rounded-md border border-ink-200 bg-white px-3 py-2 text-left text-[13px] text-ink-800 transition-colors hover:border-brand-300 hover:bg-brand-50"
               >
                 {s}
               </button>
@@ -131,15 +131,15 @@ export function WebChat() {
           <div key={i} className={`mb-3 flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div className="max-w-[85%]">
               {m.agent && (
-                <div className="mb-1 text-[11px] font-medium text-emerald-700">Support agent</div>
+                <div className="mb-1 text-[11px] font-medium text-ink-600">Support agent</div>
               )}
               <div
-                className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm ${
+                className={`whitespace-pre-wrap break-words rounded-md px-3.5 py-2.5 text-[14px] leading-6 ${
                   m.role === "user"
                     ? "bg-brand-600 text-white"
                     : m.agent
-                      ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200"
-                      : "bg-ink-100 text-ink-900"
+                      ? "border border-ink-200 border-l-[3px] border-l-brand-600 bg-white text-ink-900"
+                      : "border border-ink-200 bg-ink-50 text-ink-900"
                 }`}
               >
                 {m.content}
@@ -149,15 +149,13 @@ export function WebChat() {
         ))}
         {busy && (
           <div className="mb-3 flex justify-start">
-            <div className="flex gap-1 rounded-2xl bg-ink-100 px-4 py-3">
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-400" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-400 [animation-delay:120ms]" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-400 [animation-delay:240ms]" />
+            <div role="status" className="rounded-md border border-ink-200 bg-ink-50 px-3.5 py-2 text-[13px] text-ink-600">
+              Agent is working…
             </div>
           </div>
         )}
         {error && (
-          <div className="mb-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <div className="mb-3 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -178,15 +176,13 @@ export function WebChat() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="Message the AI agent…"
             aria-label="Message the AI agent"
-            className="h-10 min-w-0 flex-1 rounded-lg border border-ink-200 px-3 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="h-9 min-w-0 flex-1 rounded-md border border-ink-300 bg-white px-3 text-[14px] text-ink-900 placeholder:text-ink-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
           />
-          <Button type="submit" disabled={busy || !input.trim()}>
+          <Button type="submit" size="lg" className="h-9" disabled={busy || !input.trim()}>
             Send
           </Button>
         </div>
-        <p className="mt-2 flex items-center gap-1 text-[11px] text-ink-400">
-          <Sparkles className="h-3 w-3" /> Powered by AgentDesk AI · demo mode
-        </p>
+        <p className="mt-2 text-[11px] text-ink-500">Powered by AgentDesk AI · demo mode</p>
       </form>
     </div>
   );

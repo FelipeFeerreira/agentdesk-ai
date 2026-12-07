@@ -12,11 +12,11 @@ export function Table({
 }) {
   return (
     <div className={cn("overflow-x-auto", className)}>
-      <table className="w-full border-collapse text-sm">
+      <table className="tabular w-full border-collapse text-[13px]">
         <thead>
-          <tr className="border-b border-ink-200 text-left text-xs font-medium uppercase tracking-wide text-ink-500">
+          <tr className="border-b border-ink-200 bg-ink-50 text-left text-[12px] font-medium text-ink-500">
             {headers.map((h, i) => (
-              <th key={i} className="px-4 py-3 first:pl-5 last:pr-5">
+              <th key={i} scope="col" className="px-3 py-2 font-medium first:pl-5 last:pr-5">
                 {h}
               </th>
             ))}
@@ -59,6 +59,6 @@ export function Cell({
   className?: string;
 }) {
   return (
-    <td className={cn("px-4 py-3 first:pl-5 last:pr-5 align-middle", className)}>{children}</td>
+    <td className={cn("px-3 py-2 first:pl-5 last:pr-5 align-middle", className)}>{children}</td>
   );
 }

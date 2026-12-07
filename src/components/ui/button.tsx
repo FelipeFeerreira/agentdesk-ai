@@ -11,21 +11,21 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-500 shadow-sm",
+  primary: "bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-500",
   secondary:
-    "bg-brand-50 text-brand-700 hover:bg-brand-100 focus-visible:ring-brand-400",
+    "border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100 focus-visible:ring-brand-400",
   outline:
-    "border border-ink-200 bg-white text-ink-700 hover:bg-ink-50 focus-visible:ring-ink-300",
-  ghost: "text-ink-700 hover:bg-ink-100 focus-visible:ring-ink-300",
+    "border border-ink-300 bg-white text-ink-800 hover:bg-ink-50 focus-visible:ring-ink-400",
+  ghost: "text-ink-700 hover:bg-ink-100 focus-visible:ring-ink-400",
+  // Destructive/refusal: outlined red, so it never outshouts the primary action.
   danger:
-    "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 shadow-sm",
+    "border border-red-300 bg-white text-red-700 hover:bg-red-50 focus-visible:ring-red-500",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-[13px]",
-  md: "h-9 px-4 text-sm",
-  lg: "h-11 px-5 text-sm",
+  sm: "h-7 px-2.5 text-[13px]",
+  md: "h-8 px-3.5 text-[13px]",
+  lg: "h-10 px-4 text-sm",
 };
 
 export function Button({
@@ -38,7 +38,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         sizes[size],
         className,

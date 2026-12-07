@@ -5,8 +5,8 @@ import {
   getRecentActivity,
 } from "@/lib/queries/overview";
 import { PageHeader } from "@/components/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge, auditStatusTone } from "@/components/ui/badge";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge, auditStatusTone, conversationStatusTone } from "@/components/ui/badge";
 import { formatRelative } from "@/lib/utils";
 import { DemoBanner } from "@/components/demo-banner";
 
@@ -51,75 +51,77 @@ export default async function OverviewPage() {
       />
       <DemoBanner />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <section
+        aria-label="Key metrics"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-ink-200 bg-ink-200 md:grid-cols-4"
+      >
         {cards.map((c) => (
-          <Card key={c.label}>
-            <CardContent>
-              <p className="text-[13px] font-medium text-ink-500">{c.label}</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight text-ink-900">{c.value}</p>
-              <p className="mt-0.5 text-xs text-ink-400">{c.hint}</p>
-            </CardContent>
-          </Card>
+          <div key={c.label} className="bg-white px-5 py-4">
+            <p className="text-[12px] font-medium text-ink-500">{c.label}</p>
+            <p className="tabular mt-1 text-[22px] font-semibold leading-7 text-ink-900">{c.value}</p>
+            <p className="mt-0.5 text-[12px] text-ink-500">{c.hint}</p>
+          </div>
         ))}
-      </div>
+      </section>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Conversations by status</CardTitle>
+            <span className="tabular text-[12px] text-ink-500">{metrics.totalConversations} total</span>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {breakdown.map((b) => (
-                <div key={b.status}>
-                  <div className="mb-1.5 flex items-center justify-between text-sm">
-                    <span className="flex items-center gap-2">
-                      <Badge tone={statusTone(b.status)}>{b.status.replace(/_/g, " ").toLowerCase()}</Badge>
-                    </span>
-                    <span className="font-medium text-ink-700">{b.count}</span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-ink-100">
-                    <div
-                      className="h-full rounded-full bg-brand-500"
-                      style={{ width: `${(b.count / maxCount) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
+          <table className="tabular w-full text-[13px]">
+            <caption className="sr-only">Conversations by status</caption>
+            <tbody className="divide-y divide-ink-100">
+              {breakdown.map((b) => {
+                const t = conversationStatusTone(b.status);
+                return (
+                  <tr key={b.status}>
+                    <th scope="row" className="w-40 px-5 py-2.5 text-left font-normal">
+                      <Badge tone={t.tone} dot>{t.label}</Badge>
+                    </th>
+                    <td className="px-3 py-2.5">
+                      <div className="h-1.5 w-full rounded-sm bg-ink-100">
+                        <div
+                          className="h-full rounded-sm bg-brand-600"
+                          style={{ width: `${(b.count / maxCount) * 100}%` }}
+                        />
+                      </div>
+                    </td>
+                    <td className="w-14 px-5 py-2.5 text-right font-medium text-ink-900">{b.count}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </Card>
 
         <Card>
           <CardHeader>
             <CardTitle>Recent activity</CardTitle>
+            <a href="/logs" className="text-[12px] font-medium text-brand-700 hover:underline">
+              Audit log →
+            </a>
           </CardHeader>
-          <CardContent className="p-0">
-            <ul className="divide-y divide-ink-100">
-              {activity.map((a) => {
-                const t = auditStatusTone(a.status);
-                return (
-                  <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-mono text-xs text-ink-700">{a.event}</p>
-                      <p className="text-xs text-ink-400">{formatRelative(a.createdAt)}</p>
-                    </div>
-                    <Badge tone={t.tone}>{t.label}</Badge>
-                  </li>
-                );
-              })}
-              {activity.length === 0 && (
-                <li className="px-5 py-8 text-center text-sm text-ink-400">No activity yet.</li>
-              )}
-            </ul>
-          </CardContent>
+          <ul className="divide-y divide-ink-100">
+            {activity.map((a) => {
+              const t = auditStatusTone(a.status);
+              return (
+                <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-[12px] text-ink-800">{a.event}</p>
+                    <p className="text-[11px] text-ink-500">{formatRelative(a.createdAt)}</p>
+                  </div>
+                  <Badge tone={t.tone}>{t.label}</Badge>
+                </li>
+              );
+            })}
+            {activity.length === 0 && (
+              <li className="px-5 py-8 text-center text-[13px] text-ink-500">No activity yet.</li>
+            )}
+          </ul>
         </Card>
       </div>
     </>
   );
-}
-
-import { conversationStatusTone } from "@/components/ui/badge";
-function statusTone(s: string) {
-  return conversationStatusTone(s).tone;
 }
