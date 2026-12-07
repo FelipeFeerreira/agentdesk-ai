@@ -12,6 +12,10 @@ import {
   storeOrders,
 } from "../src/lib/seed/store-orders";
 import { formatCurrency } from "../src/lib/utils";
+import { demoLeadEmail, seedLeads, seedTickets } from "../src/lib/seed/admin-records";
+import { DemoProvider } from "../src/lib/ai/providers/demo";
+import { evalCases } from "../src/lib/eval/cases";
+import { runAndPersistEval } from "../src/lib/eval/evaluator";
 
 const prisma = new PrismaClient();
 
@@ -364,19 +368,47 @@ async function main() {
     ],
   });
 
-  // --- Tickets ---
-  await prisma.ticket.create({
-    data: {
-      orgId: org.id,
-      customerId: a3,
-      conversationId: c3.id,
-      subject: "High-value refund request — order #4703",
-      description: `Customer requested a full refund of ${money(o4703.totalCents)}, which exceeds the approval threshold.`,
-      status: "OPEN",
-      priority: "HIGH",
-      assigneeUserId: agent.id,
-    },
-  });
+  // --- More leads (synthetic business buyers, see src/lib/seed/admin-records.ts) ---
+  for (const l of seedLeads) {
+    const placed = new Date(Date.now() - l.daysAgo * DAY - 2 * 3600 * 1000);
+    await prisma.lead.create({
+      data: {
+        orgId: org.id,
+        customerId: customers[l.customer].id,
+        status: l.status,
+        score: l.score,
+        email: demoLeadEmail(l.customer),
+        company: l.company,
+        companySize: l.companySize,
+        problem: l.problem,
+        budgetRange: l.budgetRange,
+        timeline: l.timeline,
+        notes: l.notes,
+        qualifiedAt: l.status === "QUALIFIED" || l.status === "MEETING_SCHEDULED" ? placed : null,
+        createdAt: placed,
+      },
+    });
+  }
+
+  // --- Tickets (each tied to a real order and, where there is one, its conversation) ---
+  const seededConversations = { c3: c3.id, c4: c4.id, c6: c6.id };
+  for (const t of seedTickets) {
+    const order = t.orderNumber ? orderByNumber(t.orderNumber) : null;
+    if (order && order.customer !== t.customer) throw new Error(`seed: ticket ${t.subject} has the wrong customer`);
+    await prisma.ticket.create({
+      data: {
+        orgId: org.id,
+        customerId: customers[t.customer].id,
+        conversationId: t.conversation ? seededConversations[t.conversation] : null,
+        subject: t.subject,
+        description: t.description(order, money),
+        status: t.status,
+        priority: t.priority,
+        assigneeUserId: t.assigned ? agent.id : null,
+        createdAt: new Date(Date.now() - t.daysAgo * DAY - 3600 * 1000),
+      },
+    });
+  }
 
   // --- Workflow runs (mix of states) ---
   await prisma.workflowRun.createMany({
@@ -471,6 +503,16 @@ async function main() {
       },
     });
   }
+
+  // --- Evaluation: a real run of the suite with the offline demo provider ---
+  // Nothing here is typed in by hand: the harness classifies and plans each
+  // case, and RAG retrieval runs against the knowledge base indexed above.
+  const evalRun = await runAndPersistEval(org.id, evalCases, new DemoProvider());
+  console.log(
+    `  evaluation: ${evalRun.metrics.passed}/${evalRun.metrics.total} passed, RAG retrieval ${
+      evalRun.metrics.ragSuccessRate == null ? "n/a" : `${Math.round(evalRun.metrics.ragSuccessRate * 100)}%`
+    }`,
+  );
 
   console.log("Seed complete.");
   console.log("  Admin login: admin@agentdesk.ai / admin123");
