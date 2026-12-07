@@ -124,6 +124,7 @@ async function main() {
         orderNumber: o.orderNumber,
         status: o.status,
         totalCents: o.totalCents,
+        refundedCents: o.refundedCents,
         currency: o.currency,
         placedAt: new Date(Date.now() - o.daysAgo * DAY - 3 * 3600 * 1000),
         items: JSON.stringify(o.items),
@@ -308,6 +309,59 @@ async function main() {
       companySize: 25,
       problem: "want AI customer support",
     },
+  });
+
+  // Conversation 6: missing item — refunded automatically (below the threshold).
+  const a10 = customers.A10.id;
+  const o4781 = orderByNumber("4781");
+  const missing = o4781.items.find((i) => i.missing);
+  if (!missing) throw new Error("seed: order 4781 should have a missing item");
+  const c6 = await prisma.conversation.create({
+    data: {
+      orgId: org.id,
+      customerId: a10,
+      channel: "WHATSAPP",
+      status: "RESOLVED",
+      intent: "refund_request",
+      aiConfidence: 0.9,
+      tags: JSON.stringify(["refund", "missing-item", "resolved-by-ai"]),
+      resolvedAt: new Date(Date.now() - 3 * DAY + 3600 * 1000),
+      createdAt: new Date(Date.now() - 3 * DAY),
+    },
+  });
+  await prisma.message.createMany({
+    data: [
+      {
+        conversationId: c6.id,
+        role: "CUSTOMER",
+        content: `Order #4781 came without the ${missing.name}. I want a refund of ${money(o4781.refundedCents)} for it.`,
+      },
+      {
+        conversationId: c6.id,
+        role: "ASSISTANT",
+        content: `I've processed the refund of ${money(o4781.refundedCents)} for order 4781. It will appear on your original payment method within 5–7 business days.`,
+      },
+    ],
+  });
+  await prisma.toolCall.createMany({
+    data: [
+      {
+        conversationId: c6.id,
+        name: "get_order_status",
+        arguments: JSON.stringify({ orderNumber: "4781" }),
+        result: JSON.stringify({ ok: true, data: { orderNumber: "4781", status: o4781.status, totalCents: o4781.totalCents, currency: o4781.currency, items: o4781.items } }),
+        status: "SUCCESS",
+        durationMs: 39,
+      },
+      {
+        conversationId: c6.id,
+        name: "refund_order",
+        arguments: JSON.stringify({ orderNumber: "4781", amountCents: o4781.refundedCents, reason: "Item out of stock" }),
+        result: JSON.stringify({ ok: true, data: { orderNumber: "4781", refundedCents: o4781.refundedCents, remainingCents: o4781.totalCents - o4781.refundedCents, status: o4781.status, currency: o4781.currency, simulated: true } }),
+        status: "SUCCESS",
+        durationMs: 31,
+      },
+    ],
   });
 
   // --- Tickets ---

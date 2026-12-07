@@ -13,15 +13,20 @@ export interface StoreOrderItem {
   unit: string; // "UN" | "KG"
   qty: number;
   unitCents: number;
+  /** Out of stock at picking time: not delivered, its value refunded. */
+  missing?: boolean;
 }
 
 export interface StoreOrder {
   orderNumber: string;
-  customer: string; // "A1".."A6"
-  status: "PROCESSING" | "SHIPPED" | "DELIVERED";
+  customer: string; // "A1".."A10"
+  status: "PENDING" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
   daysAgo: number;
   currency: string;
   totalCents: number;
+  /** Already refunded (partial refund, missing item, or full refund). */
+  refundedCents: number;
+  refundNote: string | null;
   items: StoreOrderItem[];
 }
 

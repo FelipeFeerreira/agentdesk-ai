@@ -10,7 +10,11 @@
     "A3",
     "A4",
     "A5",
-    "A6"
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10"
   ],
   "orders": [
     {
@@ -20,6 +24,8 @@
       "daysAgo": 1,
       "currency": "BRL",
       "totalCents": 2489,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "EMPADA",
@@ -58,11 +64,13 @@
       "daysAgo": 0,
       "currency": "BRL",
       "totalCents": 1448,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "PAO FRANCES MARQUESPAN",
           "category": "Mercearia Geral",
-          "unit": "UN",
+          "unit": "KG",
           "qty": 0.37,
           "unitCents": 1990
         },
@@ -82,6 +90,8 @@
       "daysAgo": 6,
       "currency": "BRL",
       "totalCents": 1547,
+      "refundedCents": 349,
+      "refundNote": "AGUA CRYSTAL 500 ML was out of stock; its value was refunded",
       "items": [
         {
           "name": "baly hidrate melancia",
@@ -95,7 +105,8 @@
           "category": "BEBIDAS",
           "unit": "UN",
           "qty": 1.0,
-          "unitCents": 349
+          "unitCents": 349,
+          "missing": true
         }
       ]
     },
@@ -106,6 +117,8 @@
       "daysAgo": 0,
       "currency": "BRL",
       "totalCents": 16234,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "maguary maracuja",
@@ -228,11 +241,13 @@
       "daysAgo": 12,
       "currency": "BRL",
       "totalCents": 5430,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "PAO FRANCES MARQUESPAN",
           "category": "Mercearia Geral",
-          "unit": "UN",
+          "unit": "KG",
           "qty": 0.75,
           "unitCents": 1990
         },
@@ -273,11 +288,13 @@
       "daysAgo": 9,
       "currency": "BRL",
       "totalCents": 3104,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "UVA THOMPSON",
           "category": "Balança",
-          "unit": "UN",
+          "unit": "KG",
           "qty": 0.535,
           "unitCents": 2999
         },
@@ -297,6 +314,8 @@
       "daysAgo": 0,
       "currency": "BRL",
       "totalCents": 15021,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "EMPADA",
@@ -322,7 +341,7 @@
         {
           "name": "PAO FRANCES MARQUESPAN",
           "category": "Mercearia Geral",
-          "unit": "UN",
+          "unit": "KG",
           "qty": 0.375,
           "unitCents": 1990
         },
@@ -377,11 +396,13 @@
       "daysAgo": 4,
       "currency": "BRL",
       "totalCents": 2029,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "PAO FRANCES MARQUESPAN",
           "category": "Mercearia Geral",
-          "unit": "UN",
+          "unit": "KG",
           "qty": 0.36,
           "unitCents": 1990
         },
@@ -408,6 +429,8 @@
       "daysAgo": 1,
       "currency": "BRL",
       "totalCents": 2648,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "PAO FRANCES MARQUESPAN",
@@ -446,6 +469,8 @@
       "daysAgo": 3,
       "currency": "BRL",
       "totalCents": 3798,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "CARVAO BERGAMINI 2,5 KG",
@@ -470,6 +495,8 @@
       "daysAgo": 2,
       "currency": "BRL",
       "totalCents": 1800,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "PAO FRANCES MARQUESPAN",
@@ -494,6 +521,8 @@
       "daysAgo": 1,
       "currency": "BRL",
       "totalCents": 1279,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "PAO FRANCES MARQUESPAN",
@@ -518,6 +547,8 @@
       "daysAgo": 5,
       "currency": "BRL",
       "totalCents": 1324,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "FATIA HUNGRA",
@@ -542,11 +573,13 @@
       "daysAgo": 0,
       "currency": "BRL",
       "totalCents": 2757,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "PAO FRANCES MARQUESPAN",
           "category": "Mercearia Geral",
-          "unit": "UN",
+          "unit": "KG",
           "qty": 0.43,
           "unitCents": 1990
         },
@@ -573,6 +606,8 @@
       "daysAgo": 8,
       "currency": "BRL",
       "totalCents": 2112,
+      "refundedCents": 0,
+      "refundNote": null,
       "items": [
         {
           "name": "ABACAXI B",
@@ -587,6 +622,868 @@
           "unit": "KG",
           "qty": 1.525,
           "unitCents": 599
+        }
+      ]
+    },
+    {
+      "orderNumber": "4627",
+      "customer": "A1",
+      "status": "CANCELLED",
+      "daysAgo": 3,
+      "currency": "BRL",
+      "totalCents": 1575,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "COCA COLA LATA 350ML",
+          "category": "PRODUTOS COCA",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 600
+        },
+        {
+          "name": "CEBOLA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 0.22,
+          "unitCents": 799
+        },
+        {
+          "name": "REQUEIJAO POCOS DE CALDAS 200G",
+          "category": "REQUEIJAO",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 799
+        }
+      ]
+    },
+    {
+      "orderNumber": "4671",
+      "customer": "A2",
+      "status": "REFUNDED",
+      "daysAgo": 15,
+      "currency": "BRL",
+      "totalCents": 2916,
+      "refundedCents": 2916,
+      "refundNote": "Refunded in full",
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.185,
+          "unitCents": 1990
+        },
+        {
+          "name": "PAPEL HIGIENICO PERSONAL VIP",
+          "category": "ARTESANAIS",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1149
+        },
+        {
+          "name": "OVO MARCONI BRANCO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1399
+        }
+      ]
+    },
+    {
+      "orderNumber": "4689",
+      "customer": "A2",
+      "status": "SHIPPED",
+      "daysAgo": 1,
+      "currency": "BRL",
+      "totalCents": 2659,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 3.0,
+          "unitCents": 120
+        },
+        {
+          "name": "PAO DE QUEIJO MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 4.0,
+          "unitCents": 200
+        },
+        {
+          "name": "COCA COLA ZERO PET 2000ML",
+          "category": "Bebidas",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1499
+        }
+      ]
+    },
+    {
+      "orderNumber": "4695",
+      "customer": "A3",
+      "status": "PENDING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 1800,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "KUAT",
+          "category": "PRODUTOS COCA",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 800
+        },
+        {
+          "name": "MOUSSE DE MARACUJA",
+          "category": null,
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1000
+        }
+      ]
+    },
+    {
+      "orderNumber": "4606",
+      "customer": "A4",
+      "status": "DELIVERED",
+      "daysAgo": 7,
+      "currency": "BRL",
+      "totalCents": 2350,
+      "refundedCents": 600,
+      "refundNote": "IMPERIO CRERVEJA 350ML arrived damaged; its value was refunded",
+      "items": [
+        {
+          "name": "PULLMAN TRADICIONAL",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1150
+        },
+        {
+          "name": "IMPERIO CRERVEJA 350ML",
+          "category": "Bebidas",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 600
+        },
+        {
+          "name": "IMPERIO CRERVEJA 350ML",
+          "category": "Bebidas",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 600
+        }
+      ]
+    },
+    {
+      "orderNumber": "4712",
+      "customer": "A4",
+      "status": "CANCELLED",
+      "daysAgo": 2,
+      "currency": "BRL",
+      "totalCents": 3466,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.335,
+          "unitCents": 1990
+        },
+        {
+          "name": "SUCO DE LARANJA NATURAL 1 LITRO",
+          "category": "Bebidas",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1799
+        },
+        {
+          "name": "KUAT",
+          "category": "PRODUTOS COCA",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1000
+        }
+      ]
+    },
+    {
+      "orderNumber": "4648",
+      "customer": "A5",
+      "status": "PROCESSING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 6389,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "FUGINI SELETA",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 600
+        },
+        {
+          "name": "GALO MACARRAO ESPAGUETE",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 700
+        },
+        {
+          "name": "EMPADA",
+          "category": "SALGADO",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 600
+        },
+        {
+          "name": "LINGUICA TOSCANA KG",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 1.1,
+          "unitCents": 2899
+        }
+      ]
+    },
+    {
+      "orderNumber": "4666",
+      "customer": "A6",
+      "status": "DELIVERED",
+      "daysAgo": 4,
+      "currency": "BRL",
+      "totalCents": 2697,
+      "refundedCents": 1598,
+      "refundNote": "LEITE INTEGRAL PIRACANJUBA 1L was out of stock; its value was refunded",
+      "items": [
+        {
+          "name": "PAPEL HIGIENICO FOFINHO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1099
+        },
+        {
+          "name": "LEITE INTEGRAL PIRACANJUBA 1L",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 799,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "orderNumber": "4718",
+      "customer": "A6",
+      "status": "SHIPPED",
+      "daysAgo": 1,
+      "currency": "BRL",
+      "totalCents": 3843,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "COCA COLA ZERO PET 2000ML",
+          "category": "Bebidas",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1399
+        },
+        {
+          "name": "ELEFANTE TOMATE 300G",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1195
+        },
+        {
+          "name": "YOKI MILHO PARA PIPOCA",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 800
+        },
+        {
+          "name": "QUERO MOLHO DE TOMATE 240G",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 449
+        }
+      ]
+    },
+    {
+      "orderNumber": "4721",
+      "customer": "A7",
+      "status": "DELIVERED",
+      "daysAgo": 10,
+      "currency": "BRL",
+      "totalCents": 5114,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.31,
+          "unitCents": 1990
+        },
+        {
+          "name": "SALAME ITALIANO SADIA",
+          "category": "SUB GERAL",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1499
+        },
+        {
+          "name": "SALAME ITALIANO SADIA",
+          "category": "SUB GERAL",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1499
+        },
+        {
+          "name": "SALAME ITALIANO SADIA",
+          "category": "SUB GERAL",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1499
+        }
+      ]
+    },
+    {
+      "orderNumber": "4729",
+      "customer": "A7",
+      "status": "DELIVERED",
+      "daysAgo": 6,
+      "currency": "BRL",
+      "totalCents": 2180,
+      "refundedCents": 1460,
+      "refundNote": "TORRADA arrived damaged; its value was refunded",
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 6.0,
+          "unitCents": 120
+        },
+        {
+          "name": "TORRADA",
+          "category": "PAES",
+          "unit": "KG",
+          "qty": 0.365,
+          "unitCents": 4000
+        }
+      ]
+    },
+    {
+      "orderNumber": "4734",
+      "customer": "A7",
+      "status": "SHIPPED",
+      "daysAgo": 1,
+      "currency": "BRL",
+      "totalCents": 1697,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "CONE SABOR CASEIRO",
+          "category": "Doces e Biscoitos",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 899
+        },
+        {
+          "name": "DOCE DE COCO COGUERO GRANFUTALLE",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 399
+        },
+        {
+          "name": "FABITOS CEBOLA",
+          "category": "Salgadinhos e Snacks",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 399
+        }
+      ]
+    },
+    {
+      "orderNumber": "4740",
+      "customer": "A7",
+      "status": "PENDING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 3556,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "EMPADA",
+          "category": "SALGADO",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 600
+        },
+        {
+          "name": "TODDYNHO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 499
+        },
+        {
+          "name": "DEL VALLE KAPO LARANJA",
+          "category": "PRODUTOS COCA",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 369
+        },
+        {
+          "name": "ENERG MONSTER ENERGY ZERO",
+          "category": "Bebidas",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1139
+        },
+        {
+          "name": "PIRULITO CORACAO",
+          "category": "SUB GERAL",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 349
+        }
+      ]
+    },
+    {
+      "orderNumber": "4745",
+      "customer": "A8",
+      "status": "DELIVERED",
+      "daysAgo": 14,
+      "currency": "BRL",
+      "totalCents": 1501,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "MUSSARELA FATIADA KG",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.155,
+          "unitCents": 6599
+        },
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.24,
+          "unitCents": 1990
+        }
+      ]
+    },
+    {
+      "orderNumber": "4751",
+      "customer": "A8",
+      "status": "CANCELLED",
+      "daysAgo": 5,
+      "currency": "BRL",
+      "totalCents": 2096,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "LARANJA PERA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 1.09,
+          "unitCents": 699
+        },
+        {
+          "name": "LIMAO TAITI",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 0.235,
+          "unitCents": 998
+        },
+        {
+          "name": "ALHO ROXO",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 0.05,
+          "unitCents": 3990
+        },
+        {
+          "name": "COUVE MACO",
+          "category": "Balança",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 899
+        }
+      ]
+    },
+    {
+      "orderNumber": "4756",
+      "customer": "A8",
+      "status": "PROCESSING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 2559,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "MELANCIA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 2.305,
+          "unitCents": 599
+        },
+        {
+          "name": "BATATA INGLESA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 0.365,
+          "unitCents": 899
+        },
+        {
+          "name": "DONA BENTA FARINHA DE TRIGO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 850
+        }
+      ]
+    },
+    {
+      "orderNumber": "4760",
+      "customer": "A8",
+      "status": "PROCESSING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 16026,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "FILE DE PEITO DE FRANGO",
+          "category": "SUB GERAL",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 1999
+        },
+        {
+          "name": "POLPA MARACUJA",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 5.0,
+          "unitCents": 550
+        },
+        {
+          "name": "POLPAS R4",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 7.0,
+          "unitCents": 400
+        },
+        {
+          "name": "BROCOLIS",
+          "category": "SUB GERAL",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1199
+        },
+        {
+          "name": "MEL PURO FLOR SILVESTRE MEL DOURADO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 2999
+        },
+        {
+          "name": "CENOURA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 0.48,
+          "unitCents": 999
+        },
+        {
+          "name": "EMPADA",
+          "category": "SALGADO",
+          "unit": "UN",
+          "qty": 3.0,
+          "unitCents": 600
+        }
+      ]
+    },
+    {
+      "orderNumber": "4763",
+      "customer": "A9",
+      "status": "DELIVERED",
+      "daysAgo": 9,
+      "currency": "BRL",
+      "totalCents": 3939,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "REQUEIJAO CATUPIRY",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1499
+        },
+        {
+          "name": "LINGUICA CALABRESA KG",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.48,
+          "unitCents": 2899
+        },
+        {
+          "name": "ALFACE PE",
+          "category": "Balança",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 599
+        },
+        {
+          "name": "CREME DE LEITE PIRACANJUBA",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 449
+        }
+      ]
+    },
+    {
+      "orderNumber": "4768",
+      "customer": "A9",
+      "status": "REFUNDED",
+      "daysAgo": 11,
+      "currency": "BRL",
+      "totalCents": 3191,
+      "refundedCents": 3191,
+      "refundNote": "Refunded in full",
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.115,
+          "unitCents": 1990
+        },
+        {
+          "name": "EMPADA",
+          "category": "SALGADO",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 499
+        },
+        {
+          "name": "MUSSARELA FATIADA KG",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.165,
+          "unitCents": 6599
+        },
+        {
+          "name": "PRESUNTO FATIADO KG",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.175,
+          "unitCents": 4999
+        }
+      ]
+    },
+    {
+      "orderNumber": "4772",
+      "customer": "A9",
+      "status": "SHIPPED",
+      "daysAgo": 2,
+      "currency": "BRL",
+      "totalCents": 2157,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "CAMIL FEIJAO CARIOCA",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1049
+        },
+        {
+          "name": "UNIAO ACUCAR REFINADO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 750
+        },
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.18,
+          "unitCents": 1990
+        }
+      ]
+    },
+    {
+      "orderNumber": "4777",
+      "customer": "A10",
+      "status": "DELIVERED",
+      "daysAgo": 13,
+      "currency": "BRL",
+      "totalCents": 2346,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.125,
+          "unitCents": 1990
+        },
+        {
+          "name": "PAO DE QUEIJO MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.3,
+          "unitCents": 3990
+        },
+        {
+          "name": "RUCULA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 1.0,
+          "unitCents": 900
+        }
+      ]
+    },
+    {
+      "orderNumber": "4781",
+      "customer": "A10",
+      "status": "DELIVERED",
+      "daysAgo": 3,
+      "currency": "BRL",
+      "totalCents": 4397,
+      "refundedCents": 2397,
+      "refundNote": "BUDWEISER ZERO 350ML was out of stock; its value was refunded",
+      "items": [
+        {
+          "name": "BANDEJA 30 OVOS",
+          "category": null,
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 2000
+        },
+        {
+          "name": "BUDWEISER ZERO 350ML",
+          "category": null,
+          "unit": "UN",
+          "qty": 3.0,
+          "unitCents": 799,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "orderNumber": "4785",
+      "customer": "A10",
+      "status": "DELIVERED",
+      "daysAgo": 7,
+      "currency": "BRL",
+      "totalCents": 1138,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "PAO DE QUEIJO MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.085,
+          "unitCents": 3990
+        },
+        {
+          "name": "LEITE INTEGRAL PIRACANJUBA 1L",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 799
+        }
+      ]
+    },
+    {
+      "orderNumber": "4789",
+      "customer": "A10",
+      "status": "SHIPPED",
+      "daysAgo": 1,
+      "currency": "BRL",
+      "totalCents": 1548,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "COCA COLA LATA 350ML",
+          "category": "PRODUTOS COCA",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 600
+        },
+        {
+          "name": "TRENTO CHOCOLATE",
+          "category": "Doces e Biscoitos",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 399
+        },
+        {
+          "name": "KIT KAT NESTLE 41,5G",
+          "category": "Doces e Biscoitos",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 549
+        }
+      ]
+    },
+    {
+      "orderNumber": "4793",
+      "customer": "A10",
+      "status": "PENDING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 1228,
+      "refundedCents": 0,
+      "refundNote": null,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.115,
+          "unitCents": 1990
+        },
+        {
+          "name": "ALFACE MACO",
+          "category": "Balança",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 999
         }
       ]
     }
