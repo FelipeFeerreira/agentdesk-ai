@@ -211,12 +211,15 @@ export function generateDeterministicResponse(input: AgentStepInput): string {
         totalCents?: number;
         currency?: string;
         placedAt?: string;
-        items?: { name?: string; qty?: number; unit?: string }[];
+        refundedCents?: number;
+        items?: OrderItem[];
       };
       if (!res?.ok || !d?.status) return "I couldn't retrieve that order's status right now.";
-      const total = d.totalCents != null ? formatCurrency(d.totalCents, d.currency ?? "USD") : "";
+      const currency = d.currency ?? "USD";
+      const total = d.totalCents != null ? formatCurrency(d.totalCents, currency) : "";
       const items = summarizeItems(d.items);
-      return `Order ${d.orderNumber} is currently ${formatOrderStatus(d.status)}.${total ? ` The order total is ${total}.` : ""}${items ? ` Items: ${items}.` : ""}`;
+      const missing = describeMissingItems(d.items, d.refundedCents ?? 0, currency);
+      return `Order ${d.orderNumber} is currently ${formatOrderStatus(d.status)}.${total ? ` The order total is ${total}.` : ""}${items ? ` Items: ${items}.` : ""}${missing ? ` ${missing}` : ""}`;
     }
 
     case "refund_request": {
@@ -260,8 +263,17 @@ export function generateDeterministicResponse(input: AgentStepInput): string {
 
 const MAX_LISTED_ITEMS = 4;
 
+interface OrderItem {
+  name?: string;
+  qty?: number;
+  unit?: string;
+  unitCents?: number;
+  /** Out of stock at picking time: not delivered. */
+  missing?: boolean;
+}
+
 /** "2 × EMPADA, 0.265 kg CEBOLA, … and 3 more" — only what the order record holds. */
-export function summarizeItems(items?: { name?: string; qty?: number; unit?: string }[]): string {
+export function summarizeItems(items?: OrderItem[]): string {
   if (!Array.isArray(items) || items.length === 0) return "";
   const listed = items
     .filter((i) => i?.name)
@@ -272,6 +284,26 @@ export function summarizeItems(items?: { name?: string; qty?: number; unit?: str
     });
   const rest = items.length - listed.length;
   return rest > 0 ? `${listed.join(", ")} and ${rest} more` : listed.join(", ");
+}
+
+/**
+ * "AGUA CRYSTAL 500 ML was out of stock and R$3.49 has already been refunded
+ * for it." The refund is only claimed when the order record shows it.
+ */
+export function describeMissingItems(items: OrderItem[] | undefined, refundedCents: number, currency: string): string {
+  const missing = (items ?? []).filter((i) => i?.missing && i.name);
+  if (missing.length === 0) return "";
+  const names = missing.map((i) => i.name).join(", ");
+  const plural = missing.length > 1;
+  const valueCents = missing.reduce(
+    (sum, i) => sum + Math.round(Number(((i.qty ?? 1) * (i.unitCents ?? 0)).toFixed(6))),
+    0,
+  );
+  const base = `${names} ${plural ? "were" : "was"} out of stock`;
+  if (valueCents > 0 && refundedCents >= valueCents) {
+    return `${base} and ${formatCurrency(valueCents, currency)} has already been refunded for ${plural ? "them" : "it"}.`;
+  }
+  return `${base}.`;
 }
 
 function formatOrderStatus(status: string): string {
