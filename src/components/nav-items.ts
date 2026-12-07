@@ -8,6 +8,7 @@ import {
   FlaskConical,
   ScrollText,
   Settings,
+  ShieldAlert,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/automations", label: "Automations", icon: Workflow },
   { href: "/evaluations", label: "Evaluations", icon: FlaskConical },
   { href: "/logs", label: "Logs", icon: ScrollText },
+  { href: "/demo/injection", label: "Injection demo", icon: ShieldAlert },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

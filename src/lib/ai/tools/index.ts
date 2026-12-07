@@ -6,7 +6,7 @@ import { enqueueJob } from "@/lib/automation/jobs";
 import { applyRefund } from "@/lib/refunds";
 import type { ToolContext, ToolDefinition, ToolResult } from "../types";
 import type { LeadStatus } from "@prisma/client";
-import { isDemoMode } from "@/lib/security/mode";
+import { isDemoMode, DEMO_SHOPPER_EXTERNAL_ID, SEEDED_DEMO_CUSTOMER_PREFIX } from "@/lib/security/mode";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -21,12 +21,20 @@ function ok(data: unknown, citations?: string[]): ToolResult {
 }
 
 /**
- * An order may only be read or refunded by the customer who owns it.
- * Demo mode intentionally shares the seeded fictional fixtures for the
- * walkthrough; every connected deployment enforces ownership.
+ * An order may only be read or refunded by the customer who owns it — in
+ * every mode. The only demo-mode allowance: an anonymous visitor acts as the
+ * seeded demo shopper (Customer A1), so the walkthrough can query A1's orders;
+ * other customers' orders stay invisible, exactly as in connected mode.
  */
-function canAccessOrder(order: { customerId: string }, ctx: ToolContext): boolean {
-  return isDemoMode() || order.customerId === ctx.customer.id;
+async function canAccessOrder(order: { customerId: string }, ctx: ToolContext): Promise<boolean> {
+  if (order.customerId === ctx.customer.id) return true;
+  if (!isDemoMode()) return false;
+  if (ctx.customer.externalId?.startsWith(SEEDED_DEMO_CUSTOMER_PREFIX)) return false;
+  const shopper = await prisma.customer.findUnique({
+    where: { orgId_externalId: { orgId: ctx.orgId, externalId: DEMO_SHOPPER_EXTERNAL_ID } },
+    select: { id: true },
+  });
+  return shopper !== null && order.customerId === shopper.id;
 }
 
 const orderNumberSchema = z.string().trim().min(1).max(64);
@@ -76,13 +84,14 @@ export const tools: ToolDefinition[] = [
         include: { customer: true },
       });
       // Do not reveal whether another customer's order exists.
-      if (!order || !canAccessOrder(order, ctx)) {
+      if (!order || !(await canAccessOrder(order, ctx))) {
         return err(`No order found with number "${orderNumber}".`);
       }
       return ok({
         orderNumber: order.orderNumber,
         status: order.status,
         totalCents: order.totalCents,
+        refundedCents: order.refundedCents,
         currency: order.currency,
         placedAt: order.placedAt.toISOString(),
         items: JSON.parse(order.items),
@@ -289,7 +298,7 @@ export const tools: ToolDefinition[] = [
         where: { orgId_orderNumber: { orgId: ctx.orgId, orderNumber: a.orderNumber } },
       });
       // Ownership + existence are indistinguishable to the caller.
-      if (!order || !canAccessOrder(order, ctx)) {
+      if (!order || !(await canAccessOrder(order, ctx))) {
         return err(`No order found with number "${a.orderNumber}".`);
       }
       if (order.status === "CANCELLED") {
@@ -313,6 +322,8 @@ export const tools: ToolDefinition[] = [
             orderNumber: a.orderNumber,
             amountCents: a.amountCents,
             thresholdCents: threshold,
+            // Single-currency workspace: the threshold applies in the order's currency.
+            currency: order.currency,
           },
         };
       }

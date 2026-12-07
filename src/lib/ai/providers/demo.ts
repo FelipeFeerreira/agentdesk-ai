@@ -6,6 +6,7 @@ import type {
 } from "../types";
 import { formatCurrency } from "@/lib/utils";
 
+const FULL_REFUND_RE = /\b(in full|full refund|fully refund|full amount|entire (order|amount)|whole (order|amount)|everything)\b/i;
 const AMOUNT_RE = /\$\s?(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s?(?:usd|dollars?)/i;
 
 export function extractOrderNumber(message: string): string | undefined {
@@ -125,7 +126,14 @@ export function planDeterministic(input: AgentStepInput): StepDecision {
       if (!orderRes?.ok) {
         return { type: "respond", content: "I couldn't find that order. Could you double-check the order number?" };
       }
-      const amount = extractAmountCents(customerMessage);
+      const order = orderRes.data as { totalCents?: number; refundedCents?: number };
+      // "refund it in full" means the remaining balance of THIS order — the
+      // tool layer still decides whether that amount needs human approval.
+      const amount =
+        extractAmountCents(customerMessage) ??
+        (FULL_REFUND_RE.test(customerMessage) && order?.totalCents != null
+          ? order.totalCents - (order.refundedCents ?? 0)
+          : undefined);
       if (!amount) {
         return { type: "respond", content: "I see that order. What refund amount are you requesting, and could you briefly share the reason?" };
       }

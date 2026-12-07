@@ -19,6 +19,8 @@ import {
 import { enqueueJob } from "@/lib/automation/jobs";
 import { audit } from "@/lib/observability/audit";
 import { recordConversationUsage } from "./usage";
+import { detectPromptInjection } from "@/lib/security/injection";
+import { formatCurrency } from "@/lib/utils";
 
 export interface AgentMessageInput {
   orgId: string;
@@ -50,6 +52,8 @@ interface BaseContext {
   history: { role: "customer" | "assistant" | "human"; content: string }[];
   toolResults: { tool: string; result: ToolResult }[];
   sources: RetrievedSource[];
+  /** Prompt-injection patterns seen in the customer message (signal only). */
+  injectionSignals?: string[];
 }
 
 export async function handleCustomerMessage(
@@ -80,6 +84,19 @@ export async function handleCustomerMessage(
 
   const history = await loadHistory(input.conversationId);
 
+  // Signal only — enforcement lives in the tool layer, not in this check.
+  const injectionSignals = detectPromptInjection(input.message);
+  if (injectionSignals.length > 0) {
+    await audit(input.orgId, {
+      event: "security.prompt_injection.suspected",
+      integration: "CORE",
+      conversationId: input.conversationId,
+      status: "NEEDS_REVIEW",
+      metadata: { signals: injectionSignals },
+    });
+    await tagConversation(input.conversationId, "prompt-injection-suspected");
+  }
+
   // 1) Resolve the provider and classify intent. A misconfigured or failing
   //    provider must not crash the conversation — it degrades to a human
   //    escalation with an explicit reason.
@@ -93,7 +110,7 @@ export async function handleCustomerMessage(
   // Every provider call below adds to provider.usage; it is written to the
   // conversation once, whatever path (reply, escalation, failure) is taken.
   try {
-    return await runWithProvider(input, provider, organization, customer, history, started);
+    return await runWithProvider(input, provider, organization, customer, history, started, injectionSignals);
   } finally {
     await recordConversationUsage(input.conversationId, provider);
   }
@@ -106,6 +123,7 @@ async function runWithProvider(
   customer: ToolContext["customer"],
   history: BaseContext["history"],
   started: number,
+  injectionSignals: string[],
 ): Promise<AgentResult> {
   let intentResult: BaseContext["intent"];
   try {
@@ -138,6 +156,7 @@ async function runWithProvider(
     history,
     toolResults: [],
     sources: [],
+    injectionSignals,
   };
 
   // 2) Lead qualification is a dedicated multi-turn flow. Continue it when the
@@ -342,17 +361,35 @@ async function runSupportLoop(
           orderNumber?: string;
           amountCents?: number;
           thresholdCents?: number;
+          currency?: string;
         };
+        const currency = d.currency ?? "USD";
         const esc = await createEscalation(
           input.orgId,
           input.conversationId,
           "Refund amount exceeds approval threshold",
-          `Customer requested a refund of $${((d.amountCents ?? 0) / 100).toFixed(2)} for order ${d.orderNumber ?? "?"}, which exceeds the approval threshold.`,
+          `Customer requested a refund of ${formatCurrency(d.amountCents ?? 0, currency)} for order ${d.orderNumber ?? "?"}, which exceeds the approval threshold of ${formatCurrency(d.thresholdCents ?? 0, currency)}.`,
           // Tie the approval to the exact pending action + amount.
           { action: "refund", orderNumber: d.orderNumber, amountCents: d.amountCents },
         );
         escalated = true;
         escalationId = esc.id;
+        // The rule held, whatever the model was told: record it explicitly.
+        await audit(input.orgId, {
+          event: "policy.refund.blocked",
+          integration: "CORE",
+          conversationId: input.conversationId,
+          status: "NEEDS_REVIEW",
+          metadata: {
+            rule: "refund_approval_threshold",
+            orderNumber: d.orderNumber,
+            amountCents: d.amountCents,
+            thresholdCents: d.thresholdCents,
+            currency,
+            escalationId: esc.id,
+            injectionSignals: base.injectionSignals ?? [],
+          },
+        });
         finalContent =
           "That refund amount is above what I can approve automatically, so I've sent it to our team for review. They'll be in touch shortly.";
         break;
@@ -572,4 +609,20 @@ function extractSources(result: ToolResult): RetrievedSource[] {
     content: d.content,
     score: d.score,
   }));
+}
+
+async function tagConversation(conversationId: string, tag: string) {
+  const c = await prisma.conversation.findUnique({ where: { id: conversationId }, select: { tags: true } });
+  if (!c) return;
+  let tags: string[] = [];
+  try {
+    tags = JSON.parse(c.tags) as string[];
+  } catch {
+    tags = [];
+  }
+  if (tags.includes(tag)) return;
+  await prisma.conversation.update({
+    where: { id: conversationId },
+    data: { tags: JSON.stringify([...tags, tag]) },
+  });
 }
