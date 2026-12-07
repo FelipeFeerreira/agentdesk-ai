@@ -22,10 +22,11 @@ function getVisitorId(): string {
 
 const SUGGESTIONS = [
   "Where is order #4582?",
+  "Where is order #4621?",
+  "Where is order #4530?",
+  "Where is order #4627?",
   "What is your refund policy?",
-  "I run a 25-person company and want AI customer support.",
-  "I want to speak to a human.",
-  "I need a $500 refund.",
+  "I need a $500 refund for order #4701.",
 ];
 
 export function WebChat() {
