@@ -32,7 +32,7 @@ const FEATURES = [
   },
   {
     title: "Measured, not claimed",
-    desc: "An evaluation suite runs 80+ scenarios and reports real accuracy, latency and cost.",
+    desc: "An evaluation suite runs 110 scenarios and records accuracy, latency and token cost per run.",
   },
 ];
 
