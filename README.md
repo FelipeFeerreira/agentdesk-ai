@@ -32,19 +32,19 @@ AgentDesk AI combines an AI agent with real tool calling, RAG knowledge retrieva
 | ![Mobile dashboard](docs/screenshots/dashboard-overview-mobile.png) | ![Landing page](docs/screenshots/landing-desktop.png) |
 
 **See it work (60 seconds):**
-1. Open the web chat and send: *"Where is order #4582?"* → the agent calls `get_order_status` and replies with real order data.
+1. Open the web chat and send: *"Where is order #4582?"* → the agent calls `get_order_status` and replies with the order's status, total and line items.
 2. Ask: *"What is your refund policy?"* → the agent answers from the knowledge base with a source citation.
 3. Send: *"I need a $500 refund for order #4701."* → the refund exceeds the approval threshold, so it **escalates to a human**.
 4. Sign in and open **Conversations** → inspect the tool trace, sources and audit history for each step.
 
-> The demo uses fictional data. Live OpenAI, HubSpot, WhatsApp, n8n and PostgreSQL/pgvector integrations require separate credentials/configuration and are **not** exercised by the default demo.
+> **Demo data.** Orders are real, anonymised shopping baskets from a small family grocery store (product names, quantities and prices in BRL), extracted read-only by `scripts/extract-store-orders.py`. Customers are synthetic labels ("Customer A1"…"A6"); no name, phone, document or address of a real person is in the repository. The knowledge base, leads and workflow history are fictional. Live OpenAI, HubSpot, WhatsApp, n8n and PostgreSQL/pgvector integrations require separate credentials/configuration and are **not** exercised by the default demo.
 
 ### What is real and what is simulated
 
 | Part | Status |
 | --- | --- |
 | Agent loop, tool registry, Zod validation, escalation, audit log | Real code, covered by tests |
-| Order, refund, ticket and lead data | Real database rows (seeded, fictional) |
+| Order, refund, ticket and lead data | Real database rows (seeded). Order baskets come from a real store, anonymised; customers, leads and tickets are fictional |
 | Intent and planning in the demo | Deterministic rule-based provider — **no LLM call** |
 | OpenAI provider | Implemented and unit-tested with mocks; not run in CI |
 | HubSpot, WhatsApp, n8n | Implemented behind interfaces; demo providers record activity, no external calls |

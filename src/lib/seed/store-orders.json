@@ -1,0 +1,594 @@
+{
+  "source": "Empório Ferreira point-of-sale (anonymous counter sales, read-only extract)",
+  "extractedFrom": {
+    "eligibleSmall": 1870,
+    "eligibleLarge": 7
+  },
+  "customers": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6"
+  ],
+  "orders": [
+    {
+      "orderNumber": "4582",
+      "customer": "A1",
+      "status": "SHIPPED",
+      "daysAgo": 1,
+      "currency": "BRL",
+      "totalCents": 2489,
+      "items": [
+        {
+          "name": "EMPADA",
+          "category": "SALGADO",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 499
+        },
+        {
+          "name": "FLOCAO DE FARINHA DE MILHO FLOCADA",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 800
+        },
+        {
+          "name": "ALHO ROXO",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 0.12,
+          "unitCents": 3990
+        },
+        {
+          "name": "CEBOLA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 0.265,
+          "unitCents": 799
+        }
+      ]
+    },
+    {
+      "orderNumber": "4610",
+      "customer": "A1",
+      "status": "PROCESSING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 1448,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 0.37,
+          "unitCents": 1990
+        },
+        {
+          "name": "PAO DOCE MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.325,
+          "unitCents": 2190
+        }
+      ]
+    },
+    {
+      "orderNumber": "4621",
+      "customer": "A1",
+      "status": "DELIVERED",
+      "daysAgo": 6,
+      "currency": "BRL",
+      "totalCents": 1547,
+      "items": [
+        {
+          "name": "baly hidrate melancia",
+          "category": null,
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 599
+        },
+        {
+          "name": "AGUA CRYSTAL 500 ML",
+          "category": "BEBIDAS",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 349
+        }
+      ]
+    },
+    {
+      "orderNumber": "4701",
+      "customer": "A1",
+      "status": "PROCESSING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 16234,
+      "items": [
+        {
+          "name": "maguary maracuja",
+          "category": null,
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1490
+        },
+        {
+          "name": "PULLMAN BISNAGUITO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1150
+        },
+        {
+          "name": "PAO DE FORMA PANCO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1299
+        },
+        {
+          "name": "hamburguer sadia",
+          "category": null,
+          "unit": "UN",
+          "qty": 4.0,
+          "unitCents": 399
+        },
+        {
+          "name": "QUERO MOLHO DE TOMATE 240G",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 399
+        },
+        {
+          "name": "BATATA INGLESA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 1.16,
+          "unitCents": 999
+        },
+        {
+          "name": "BANANA NANICA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 1.18,
+          "unitCents": 699
+        },
+        {
+          "name": "TODDYNHO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 499
+        },
+        {
+          "name": "MORANGUETE",
+          "category": "Doces e Biscoitos",
+          "unit": "UN",
+          "qty": 4.0,
+          "unitCents": 199
+        },
+        {
+          "name": "OVO MARCONI BRANCO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1399
+        },
+        {
+          "name": "MARILAN BRIGADEIRO",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 500
+        },
+        {
+          "name": "LEITE INTEGRAL PIRACANJUBA 1L",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 799
+        },
+        {
+          "name": "stick de frango sadia",
+          "category": null,
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 399
+        },
+        {
+          "name": "DUCREM",
+          "category": "Doces e Biscoitos",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 150
+        },
+        {
+          "name": "isqueiro simples",
+          "category": null,
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 500
+        },
+        {
+          "name": "PEITO DE FRANGO SEM OSSO",
+          "category": null,
+          "unit": "KG",
+          "qty": 1.25,
+          "unitCents": 2499
+        }
+      ]
+    },
+    {
+      "orderNumber": "4530",
+      "customer": "A2",
+      "status": "DELIVERED",
+      "daysAgo": 12,
+      "currency": "BRL",
+      "totalCents": 5430,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 0.75,
+          "unitCents": 1990
+        },
+        {
+          "name": "MORTADELA OURO PERDIGAO FATIADO KG",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.235,
+          "unitCents": 3990
+        },
+        {
+          "name": "EMPADA",
+          "category": "SALGADO",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 600
+        },
+        {
+          "name": "COCA PET 2000ML",
+          "category": "Bebidas",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1399
+        },
+        {
+          "name": "KUAT",
+          "category": "PRODUTOS COCA",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1000
+        }
+      ]
+    },
+    {
+      "orderNumber": "4544",
+      "customer": "A2",
+      "status": "DELIVERED",
+      "daysAgo": 9,
+      "currency": "BRL",
+      "totalCents": 3104,
+      "items": [
+        {
+          "name": "UVA THOMPSON",
+          "category": "Balança",
+          "unit": "UN",
+          "qty": 0.535,
+          "unitCents": 2999
+        },
+        {
+          "name": "SPLIC",
+          "category": "JUNDIA",
+          "unit": "UN",
+          "qty": 3.0,
+          "unitCents": 500
+        }
+      ]
+    },
+    {
+      "orderNumber": "4703",
+      "customer": "A3",
+      "status": "PROCESSING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 15021,
+      "items": [
+        {
+          "name": "EMPADA",
+          "category": "SALGADO",
+          "unit": "UN",
+          "qty": 3.0,
+          "unitCents": 600
+        },
+        {
+          "name": "LARANJA PERA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 1.575,
+          "unitCents": 699
+        },
+        {
+          "name": "MARACUJA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 0.59,
+          "unitCents": 1999
+        },
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 0.375,
+          "unitCents": 1990
+        },
+        {
+          "name": "PICOLE MAX AVELA",
+          "category": "JUNDIA",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 1200
+        },
+        {
+          "name": "PICOLE DUO MOUSSE DE MARACUJA E LIMAO",
+          "category": "JUNDIA",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 750
+        },
+        {
+          "name": "POLPAS R4",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 9.0,
+          "unitCents": 400
+        },
+        {
+          "name": "POLPA MARACUJA",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 550
+        },
+        {
+          "name": "COCA ZERO LATA",
+          "category": "PRODUTOS COCA",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 600
+        },
+        {
+          "name": "BANANA PRATA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 0.86,
+          "unitCents": 1099
+        }
+      ]
+    },
+    {
+      "orderNumber": "4588",
+      "customer": "A3",
+      "status": "DELIVERED",
+      "daysAgo": 4,
+      "currency": "BRL",
+      "totalCents": 2029,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 0.36,
+          "unitCents": 1990
+        },
+        {
+          "name": "MUSSARELA FATIADA KG",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.135,
+          "unitCents": 7500
+        },
+        {
+          "name": "CANUDO DE DOCE DE LEITE",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 300
+        }
+      ]
+    },
+    {
+      "orderNumber": "4593",
+      "customer": "A3",
+      "status": "SHIPPED",
+      "daysAgo": 1,
+      "currency": "BRL",
+      "totalCents": 2648,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 7.0,
+          "unitCents": 120
+        },
+        {
+          "name": "BANANA NANICA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 1.73,
+          "unitCents": 699
+        },
+        {
+          "name": "BALA DE 0,25",
+          "category": "SUB GERAL",
+          "unit": "UN",
+          "qty": 8.0,
+          "unitCents": 25
+        },
+        {
+          "name": "DOCE COM LEITE OURO DE MINAS",
+          "category": "Doces e Biscoitos",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 399
+        }
+      ]
+    },
+    {
+      "orderNumber": "4602",
+      "customer": "A4",
+      "status": "DELIVERED",
+      "daysAgo": 3,
+      "currency": "BRL",
+      "totalCents": 3798,
+      "items": [
+        {
+          "name": "CARVAO BERGAMINI 2,5 KG",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 2500
+        },
+        {
+          "name": "COCA COLA VIDRO 1L",
+          "category": "PRODUTOS COCA",
+          "unit": "UN",
+          "qty": 2.0,
+          "unitCents": 649
+        }
+      ]
+    },
+    {
+      "orderNumber": "4615",
+      "customer": "A4",
+      "status": "DELIVERED",
+      "daysAgo": 2,
+      "currency": "BRL",
+      "totalCents": 1800,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 10.0,
+          "unitCents": 120
+        },
+        {
+          "name": "PAO DE QUEIJO MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 3.0,
+          "unitCents": 200
+        }
+      ]
+    },
+    {
+      "orderNumber": "4633",
+      "customer": "A5",
+      "status": "SHIPPED",
+      "daysAgo": 1,
+      "currency": "BRL",
+      "totalCents": 1279,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 4.0,
+          "unitCents": 120
+        },
+        {
+          "name": "LEITE INTEGRAL PIRACANJUBA 1L",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 799
+        }
+      ]
+    },
+    {
+      "orderNumber": "4640",
+      "customer": "A5",
+      "status": "DELIVERED",
+      "daysAgo": 5,
+      "currency": "BRL",
+      "totalCents": 1324,
+      "items": [
+        {
+          "name": "FATIA HUNGRA",
+          "category": "PAES",
+          "unit": "KG",
+          "qty": 0.185,
+          "unitCents": 4999
+        },
+        {
+          "name": "PIPOCA VOVOZINHA 60G",
+          "category": "SUB GERAL",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 399
+        }
+      ]
+    },
+    {
+      "orderNumber": "4652",
+      "customer": "A6",
+      "status": "PROCESSING",
+      "daysAgo": 0,
+      "currency": "BRL",
+      "totalCents": 2757,
+      "items": [
+        {
+          "name": "PAO FRANCES MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "UN",
+          "qty": 0.43,
+          "unitCents": 1990
+        },
+        {
+          "name": "PAO DOCE MARQUESPAN",
+          "category": "Mercearia Geral",
+          "unit": "KG",
+          "qty": 0.275,
+          "unitCents": 2190
+        },
+        {
+          "name": "COCA PET 2000ML",
+          "category": "Bebidas",
+          "unit": "UN",
+          "qty": 1.0,
+          "unitCents": 1299
+        }
+      ]
+    },
+    {
+      "orderNumber": "4660",
+      "customer": "A6",
+      "status": "DELIVERED",
+      "daysAgo": 8,
+      "currency": "BRL",
+      "totalCents": 2112,
+      "items": [
+        {
+          "name": "ABACAXI B",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 1.0,
+          "unitCents": 1199
+        },
+        {
+          "name": "MELANCIA",
+          "category": "Balança",
+          "unit": "KG",
+          "qty": 1.525,
+          "unitCents": 599
+        }
+      ]
+    }
+  ]
+}

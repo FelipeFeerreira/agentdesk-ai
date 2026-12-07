@@ -4,6 +4,14 @@ import { hashPassword } from "../src/lib/auth/password";
 import { ingestDocument } from "../src/lib/rag/ingest";
 import { seedDocuments } from "../src/lib/seed/documents";
 import { defaultSettings } from "../src/lib/settings";
+import { summarizeItems } from "../src/lib/ai/providers/demo";
+import {
+  demoCustomerExternalId,
+  demoCustomerName,
+  storeCustomers,
+  storeOrders,
+} from "../src/lib/seed/store-orders";
+import { formatCurrency } from "../src/lib/utils";
 
 const prisma = new PrismaClient();
 
@@ -90,86 +98,55 @@ async function main() {
   }
 
   // --- Customers & orders ---
-  const customerData = [
-    {
-      name: "Alice Morgan",
-      email: "alice.morgan@example.com",
-      externalId: "web_alice",
-      whatsappId: "15550101",
-      company: "Northwind Labs",
-      companySize: 25,
-      orders: [
-        { orderNumber: "4582", status: "SHIPPED", totalCents: 12900 },
-        { orderNumber: "4610", status: "PROCESSING", totalCents: 9900 },
-      ],
-    },
-    {
-      name: "Ben Carter",
-      email: "ben.carter@example.com",
-      externalId: "web_ben",
-      whatsappId: "15550102",
-      company: "Carter & Co",
-      companySize: 8,
-      orders: [{ orderNumber: "4530", status: "DELIVERED", totalCents: 4900 }],
-    },
-    {
-      name: "Priya Shah",
-      email: "priya.shah@example.com",
-      externalId: "web_priya",
-      whatsappId: "15550103",
-      company: "Brightline Media",
-      companySize: 60,
-      orders: [{ orderNumber: "4701", status: "PROCESSING", totalCents: 79900 }],
-    },
-    {
-      name: "Marcus Webb",
-      email: "marcus.webb@example.com",
-      externalId: "web_marcus",
-      whatsappId: "15550104",
-      company: "Webb Consulting",
-      companySize: 4,
-      orders: [],
-    },
-  ];
-
+  // Orders are REAL anonymised baskets from a small family grocery store
+  // (product names, quantities and prices are real). Customers are synthetic
+  // labels — no name, phone, document or address of a real person is stored.
+  // See scripts/extract-store-orders.py and src/lib/seed/store-orders.ts.
   const customers: Record<string, { id: string }> = {};
-  for (const c of customerData) {
+  for (const label of storeCustomers) {
     const created = await prisma.customer.create({
       data: {
         orgId: org.id,
-        name: c.name,
-        email: c.email,
-        externalId: c.externalId,
-        whatsappId: c.whatsappId,
-        company: c.company,
-        companySize: c.companySize,
+        name: demoCustomerName(label),
+        externalId: demoCustomerExternalId(label),
+        metadata: JSON.stringify({ synthetic: true }),
       },
     });
-    customers[c.name] = { id: created.id };
-    for (const o of c.orders) {
-      await prisma.order.create({
-        data: {
-          orgId: org.id,
-          customerId: created.id,
-          orderNumber: o.orderNumber,
-          status: o.status,
-          totalCents: o.totalCents,
-          currency: "USD",
-          placedAt: new Date(Date.now() - 10 * 24 * 3600 * 1000),
-          items: JSON.stringify([{ name: "Growth plan", qty: 1, unitCents: o.totalCents }]),
-        },
-      });
-    }
+    customers[label] = { id: created.id };
   }
 
+  const DAY = 24 * 3600 * 1000;
+  for (const o of storeOrders) {
+    await prisma.order.create({
+      data: {
+        orgId: org.id,
+        customerId: customers[o.customer].id,
+        orderNumber: o.orderNumber,
+        status: o.status,
+        totalCents: o.totalCents,
+        currency: o.currency,
+        placedAt: new Date(Date.now() - o.daysAgo * DAY - 3 * 3600 * 1000),
+        items: JSON.stringify(o.items),
+      },
+    });
+  }
+  const orderByNumber = (n: string) => {
+    const o = storeOrders.find((x) => x.orderNumber === n);
+    if (!o) throw new Error(`seed: order ${n} missing from store-orders.json`);
+    return o;
+  };
+  const money = (cents: number) => formatCurrency(cents, "BRL");
+  const thresholdCents = defaultSettings.business.refundApprovalThresholdUsd * 100;
+
   // --- Conversations (representative threads) ---
-  const aliceId = customers["Alice Morgan"].id;
+  const a1 = customers.A1.id;
+  const o4582 = orderByNumber("4582");
 
   // Conversation 1: order status — AI resolved.
   const c1 = await prisma.conversation.create({
     data: {
       orgId: org.id,
-      customerId: aliceId,
+      customerId: a1,
       channel: "WEB",
       status: "AI_ACTIVE",
       intent: "order_status",
@@ -180,7 +157,11 @@ async function main() {
   await prisma.message.createMany({
     data: [
       { conversationId: c1.id, role: "CUSTOMER", content: "Where is order #4582?" },
-      { conversationId: c1.id, role: "ASSISTANT", content: "Order 4582 is on its way and has been shipped. The order total is $129.00." },
+      {
+        conversationId: c1.id,
+        role: "ASSISTANT",
+        content: `Order 4582 is currently on its way and has been shipped. The order total is ${money(o4582.totalCents)}. Items: ${summarizeItems(o4582.items)}.`,
+      },
     ],
   });
   await prisma.toolCall.create({
@@ -188,18 +169,18 @@ async function main() {
       conversationId: c1.id,
       name: "get_order_status",
       arguments: JSON.stringify({ orderNumber: "4582" }),
-      result: JSON.stringify({ ok: true, data: { orderNumber: "4582", status: "SHIPPED", totalCents: 12900, currency: "USD" } }),
+      result: JSON.stringify({ ok: true, data: { orderNumber: "4582", status: o4582.status, totalCents: o4582.totalCents, currency: o4582.currency, items: o4582.items } }),
       status: "SUCCESS",
       durationMs: 42,
     },
   });
 
   // Conversation 2: refund policy — RAG resolved with sources.
-  const benId = customers["Ben Carter"].id;
+  const a2 = customers.A2.id;
   const c2 = await prisma.conversation.create({
     data: {
       orgId: org.id,
-      customerId: benId,
+      customerId: a2,
       channel: "WHATSAPP",
       status: "RESOLVED",
       intent: "refund_policy",
@@ -225,12 +206,13 @@ async function main() {
     },
   });
 
-  // Conversation 3: high-value refund — escalated (human review).
-  const priyaId = customers["Priya Shah"].id;
+  // Conversation 3: refund above the approval threshold — escalated (human review).
+  const a3 = customers.A3.id;
+  const o4703 = orderByNumber("4703");
   const c3 = await prisma.conversation.create({
     data: {
       orgId: org.id,
-      customerId: priyaId,
+      customerId: a3,
       channel: "WEB",
       status: "NEEDS_HUMAN_REVIEW",
       intent: "refund_request",
@@ -241,7 +223,7 @@ async function main() {
   });
   await prisma.message.createMany({
     data: [
-      { conversationId: c3.id, role: "CUSTOMER", content: "I need a $500 refund for order #4701." },
+      { conversationId: c3.id, role: "CUSTOMER", content: `I need a full refund of ${money(o4703.totalCents)} for order #4703.` },
       { conversationId: c3.id, role: "ASSISTANT", content: "That refund amount is above what I can approve automatically, so I've sent it to our team for review." },
     ],
   });
@@ -250,16 +232,16 @@ async function main() {
       {
         conversationId: c3.id,
         name: "get_order_status",
-        arguments: JSON.stringify({ orderNumber: "4701" }),
-        result: JSON.stringify({ ok: true, data: { orderNumber: "4701", status: "PROCESSING", totalCents: 79900 } }),
+        arguments: JSON.stringify({ orderNumber: "4703" }),
+        result: JSON.stringify({ ok: true, data: { orderNumber: "4703", status: o4703.status, totalCents: o4703.totalCents, currency: o4703.currency } }),
         status: "SUCCESS",
         durationMs: 45,
       },
       {
         conversationId: c3.id,
         name: "refund_order",
-        arguments: JSON.stringify({ orderNumber: "4701", amountCents: 50000 }),
-        result: JSON.stringify({ ok: false, error: "Refund exceeds approval threshold.", data: { requiresApproval: true, amountCents: 50000, thresholdCents: 10000 } }),
+        arguments: JSON.stringify({ orderNumber: "4703", amountCents: o4703.totalCents }),
+        result: JSON.stringify({ ok: false, error: "Refund exceeds approval threshold.", data: { requiresApproval: true, amountCents: o4703.totalCents, thresholdCents } }),
         status: "FAILED",
         durationMs: 20,
       },
@@ -270,17 +252,18 @@ async function main() {
       orgId: org.id,
       conversationId: c3.id,
       reason: "Refund amount exceeds approval threshold",
-      aiSummary: "Customer requested a $500 refund for order #4701. The configured refund approval threshold is $100, so human approval is required.",
+      aiSummary: `Customer requested a full refund of ${money(o4703.totalCents)} for order #4703. The configured refund approval threshold is ${money(thresholdCents)}, so human approval is required.`,
+      proposedAction: JSON.stringify({ action: "refund", orderNumber: "4703", amountCents: o4703.totalCents }),
       status: "OPEN",
     },
   });
 
   // Conversation 4: human request — escalated.
-  const marcusId = customers["Marcus Webb"].id;
+  const a4 = customers.A4.id;
   const c4 = await prisma.conversation.create({
     data: {
       orgId: org.id,
-      customerId: marcusId,
+      customerId: a4,
       channel: "WHATSAPP",
       status: "ESCALATED",
       intent: "human_request",
@@ -296,11 +279,12 @@ async function main() {
     ],
   });
 
-  // Conversation 5: lead qualification in progress.
+  // Conversation 5: lead qualification in progress (B2B prospect, synthetic).
+  const a5 = customers.A5.id;
   const c5 = await prisma.conversation.create({
     data: {
       orgId: org.id,
-      customerId: marcusId,
+      customerId: a5,
       channel: "WEB",
       status: "AI_ACTIVE",
       intent: "lead_qualification",
@@ -317,10 +301,10 @@ async function main() {
   await prisma.lead.create({
     data: {
       orgId: org.id,
-      customerId: marcusId,
+      customerId: a5,
       conversationId: c5.id,
       status: "NEW",
-      company: "Webb Consulting",
+      company: "Demo Prospect Ltd",
       companySize: 25,
       problem: "want AI customer support",
     },
@@ -330,10 +314,10 @@ async function main() {
   await prisma.ticket.create({
     data: {
       orgId: org.id,
-      customerId: priyaId,
+      customerId: a3,
       conversationId: c3.id,
-      subject: "High-value refund request — order #4701",
-      description: "Customer requested a $500 refund which exceeds the approval threshold.",
+      subject: "High-value refund request — order #4703",
+      description: `Customer requested a full refund of ${money(o4703.totalCents)}, which exceeds the approval threshold.`,
       status: "OPEN",
       priority: "HIGH",
       assigneeUserId: agent.id,
@@ -350,10 +334,10 @@ async function main() {
         payload: JSON.stringify({
           leadId: "seed-lead-1",
           conversationId: c5.id,
-          firstName: "Marcus",
-          lastName: "Webb",
-          email: "marcus.webb@example.com",
-          company: "Webb Consulting",
+          firstName: "Customer",
+          lastName: "A5",
+          email: "customer.a5@example.com",
+          company: "Demo Prospect Ltd",
           companySize: 25,
           budget: "$2000/mo",
           timeline: "next month",
@@ -373,7 +357,7 @@ async function main() {
           conversationId: c3.id,
           escalationId: "seed-escalation-1",
           reason: "Refund amount exceeds approval threshold",
-          summary: "Customer requested a $500 refund above the configured approval threshold.",
+          summary: "Customer requested a full refund above the configured approval threshold.",
           priority: "HIGH",
         }),
         result: JSON.stringify({ demo: true }),
@@ -397,8 +381,8 @@ async function main() {
         status: "RETRYING",
         payload: JSON.stringify({
           leadId: "seed-lead-2",
-          email: "ben.carter@example.com",
-          company: "Carter & Co",
+          email: "customer.a2@example.com",
+          company: "Demo Prospect Ltd",
           followUpDelayHours: 24,
         }),
         error: "n8n webhook temporarily unavailable",

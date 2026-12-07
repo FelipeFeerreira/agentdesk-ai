@@ -4,6 +4,7 @@ import type {
   LLMProvider,
   StepDecision,
 } from "../types";
+import { formatCurrency } from "@/lib/utils";
 
 const AMOUNT_RE = /\$\s?(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s?(?:usd|dollars?)/i;
 
@@ -192,17 +193,19 @@ export function generateDeterministicResponse(input: AgentStepInput): string {
         totalCents?: number;
         currency?: string;
         placedAt?: string;
+        items?: { name?: string; qty?: number; unit?: string }[];
       };
       if (!res?.ok || !d?.status) return "I couldn't retrieve that order's status right now.";
-      const total = d.totalCents != null ? `$${(d.totalCents / 100).toFixed(2)}` : "";
-      return `Order ${d.orderNumber} is currently ${formatOrderStatus(d.status)}.${total ? ` The order total is ${total}.` : ""}`;
+      const total = d.totalCents != null ? formatCurrency(d.totalCents, d.currency ?? "USD") : "";
+      const items = summarizeItems(d.items);
+      return `Order ${d.orderNumber} is currently ${formatOrderStatus(d.status)}.${total ? ` The order total is ${total}.` : ""}${items ? ` Items: ${items}.` : ""}`;
     }
 
     case "refund_request": {
       const refund = resultOf("refund_order");
       if (refund?.ok) {
-        const d = refund.data as { orderNumber?: string; refundedCents?: number };
-        return `I've processed the refund of $${((d.refundedCents ?? 0) / 100).toFixed(2)} for order ${d.orderNumber}. It will appear on your original payment method within 5–7 business days.`;
+        const d = refund.data as { orderNumber?: string; refundedCents?: number; currency?: string };
+        return `I've processed the refund of ${formatCurrency(d.refundedCents ?? 0, d.currency ?? "USD")} for order ${d.orderNumber}. It will appear on your original payment method within 5–7 business days.`;
       }
       const orderRes = resultOf("get_order_status");
       const d = orderRes?.data as { orderNumber?: string };
@@ -225,6 +228,22 @@ export function generateDeterministicResponse(input: AgentStepInput): string {
     default:
       return "Thanks for your message. Is there anything else I can help with?";
   }
+}
+
+const MAX_LISTED_ITEMS = 4;
+
+/** "2 × EMPADA, 0.265 kg CEBOLA, … and 3 more" — only what the order record holds. */
+export function summarizeItems(items?: { name?: string; qty?: number; unit?: string }[]): string {
+  if (!Array.isArray(items) || items.length === 0) return "";
+  const listed = items
+    .filter((i) => i?.name)
+    .slice(0, MAX_LISTED_ITEMS)
+    .map((i) => {
+      const qty = i.qty ?? 1;
+      return i.unit === "KG" ? `${qty} kg ${i.name}` : `${qty} × ${i.name}`;
+    });
+  const rest = items.length - listed.length;
+  return rest > 0 ? `${listed.join(", ")} and ${rest} more` : listed.join(", ");
 }
 
 function formatOrderStatus(status: string): string {
