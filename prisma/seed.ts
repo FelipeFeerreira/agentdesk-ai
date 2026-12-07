@@ -16,6 +16,15 @@ import { demoLeadEmail, seedLeads, seedTickets } from "../src/lib/seed/admin-rec
 import { DemoProvider } from "../src/lib/ai/providers/demo";
 import { evalCases } from "../src/lib/eval/cases";
 import { runAndPersistEval } from "../src/lib/eval/evaluator";
+import {
+  DEMO_ADMIN_USER_ID,
+  DEMO_AGENT_USER_ID,
+  DEMO_ESCALATION_ID,
+  DEMO_ORG_ID,
+  demoConversationId,
+  demoCustomerId,
+  demoOrderId,
+} from "../src/lib/seed/ids";
 
 const prisma = new PrismaClient();
 
@@ -45,6 +54,7 @@ async function main() {
 
   const org = await prisma.organization.create({
     data: {
+      id: DEMO_ORG_ID,
       name: "AgentDesk Demo",
       slug: "agentdesk-demo",
       settings: JSON.stringify(defaultSettings),
@@ -53,6 +63,7 @@ async function main() {
 
   const admin = await prisma.user.create({
     data: {
+      id: DEMO_ADMIN_USER_ID,
       orgId: org.id,
       email: "admin@agentdesk.ai",
       passwordHash: await hashPassword("admin123"),
@@ -63,6 +74,7 @@ async function main() {
 
   const agent = await prisma.user.create({
     data: {
+      id: DEMO_AGENT_USER_ID,
       orgId: org.id,
       email: "agent@agentdesk.ai",
       passwordHash: await hashPassword("agent123"),
@@ -110,6 +122,7 @@ async function main() {
   for (const label of storeCustomers) {
     const created = await prisma.customer.create({
       data: {
+        id: demoCustomerId(label),
         orgId: org.id,
         name: demoCustomerName(label),
         externalId: demoCustomerExternalId(label),
@@ -123,6 +136,7 @@ async function main() {
   for (const o of storeOrders) {
     await prisma.order.create({
       data: {
+        id: demoOrderId(o.orderNumber),
         orgId: org.id,
         customerId: customers[o.customer].id,
         orderNumber: o.orderNumber,
@@ -150,6 +164,7 @@ async function main() {
   // Conversation 1: order status — AI resolved.
   const c1 = await prisma.conversation.create({
     data: {
+      id: demoConversationId("c1"),
       orgId: org.id,
       customerId: a1,
       channel: "WEB",
@@ -184,6 +199,7 @@ async function main() {
   const a2 = customers.A2.id;
   const c2 = await prisma.conversation.create({
     data: {
+      id: demoConversationId("c2"),
       orgId: org.id,
       customerId: a2,
       channel: "WHATSAPP",
@@ -216,6 +232,7 @@ async function main() {
   const o4703 = orderByNumber("4703");
   const c3 = await prisma.conversation.create({
     data: {
+      id: demoConversationId("c3"),
       orgId: org.id,
       customerId: a3,
       channel: "WEB",
@@ -254,6 +271,7 @@ async function main() {
   });
   await prisma.escalation.create({
     data: {
+      id: DEMO_ESCALATION_ID,
       orgId: org.id,
       conversationId: c3.id,
       reason: "Refund amount exceeds approval threshold",
@@ -267,6 +285,7 @@ async function main() {
   const a4 = customers.A4.id;
   const c4 = await prisma.conversation.create({
     data: {
+      id: demoConversationId("c4"),
       orgId: org.id,
       customerId: a4,
       channel: "WHATSAPP",
@@ -288,6 +307,7 @@ async function main() {
   const a5 = customers.A5.id;
   const c5 = await prisma.conversation.create({
     data: {
+      id: demoConversationId("c5"),
       orgId: org.id,
       customerId: a5,
       channel: "WEB",
@@ -322,6 +342,7 @@ async function main() {
   if (!missing) throw new Error("seed: order 4781 should have a missing item");
   const c6 = await prisma.conversation.create({
     data: {
+      id: demoConversationId("c6"),
       orgId: org.id,
       customerId: a10,
       channel: "WHATSAPP",
