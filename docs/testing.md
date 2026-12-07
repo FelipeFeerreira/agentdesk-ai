@@ -26,7 +26,7 @@ Measured metrics (only real run results are displayed):
 - Tool selection accuracy
 - Escalation correctness
 - Average latency
-- Estimated cost (explicit demo model)
+- AI cost per conversation, **measured** from the provider's `usage` field and the dated prices in `src/lib/ai/pricing.ts` (shows "not measured" when no live LLM call exists — the offline demo uses no tokens)
 
 Because it runs against the deterministic demo provider, results are
 reproducible with no network or API key. When `OPENAI_API_KEY` is set, the same

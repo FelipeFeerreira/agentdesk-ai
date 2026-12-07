@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { summarizeCosts } from "@/lib/ai/usage";
 
 export async function getOverviewMetrics(orgId: string) {
   const today = new Date();
@@ -15,7 +16,7 @@ export async function getOverviewMetrics(orgId: string) {
     failedWorkflows,
     needsReview,
     avgToolDuration,
-    toolCallsThisMonth,
+    usageRows,
   ] = await Promise.all([
     prisma.conversation.count({ where: { orgId, createdAt: { gte: today } } }),
     prisma.conversation.count({ where: { orgId } }),
@@ -29,7 +30,11 @@ export async function getOverviewMetrics(orgId: string) {
       where: { conversation: { orgId } },
       _avg: { durationMs: true },
     }),
-    prisma.toolCall.count({ where: { conversation: { orgId }, createdAt: { gte: startOfMonth } } }),
+    // Measured usage only: conversations whose provider reported token usage.
+    prisma.conversation.findMany({
+      where: { orgId, llmCalls: { gt: 0 }, createdAt: { gte: startOfMonth } },
+      select: { llmCalls: true, promptTokens: true, completionTokens: true, costUsd: true },
+    }),
   ]);
 
   const aiResolutionRate =
@@ -37,9 +42,10 @@ export async function getOverviewMetrics(orgId: string) {
       ? Math.round((resolvedConversations / totalConversations) * 100)
       : 0;
 
-  // Transparent demo-mode cost model: an explicit estimate, not a claim of
-  // real API spend. Real spend would come from the provider's usage API.
-  const estimatedCostUsd = Number((toolCallsThisMonth * 0.002).toFixed(2));
+  // Real cost per conversation this month, from token usage the provider
+  // returned and the documented prices in lib/ai/pricing. Null until at least
+  // one priced live conversation exists (the offline demo uses no tokens).
+  const cost = summarizeCosts(usageRows);
 
   return {
     conversationsToday,
@@ -51,7 +57,7 @@ export async function getOverviewMetrics(orgId: string) {
     failedWorkflows,
     needsReview,
     averageResponseMs: Math.round(avgToolDuration._avg.durationMs ?? 0),
-    estimatedCostUsd,
+    cost,
   };
 }
 

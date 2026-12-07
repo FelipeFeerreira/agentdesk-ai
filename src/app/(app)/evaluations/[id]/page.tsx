@@ -55,8 +55,8 @@ export default async function EvalRunDetailPage({
             },
             { label: "Avg latency", value: `${metrics.avgLatencyMs}ms` },
             {
-              label: "Tokens / est. cost",
-              value: `${metrics.totalTokens} · $${metrics.estimatedCostUsd}`,
+              label: "Tokens / cost",
+              value: `${metrics.totalTokens} · ${metrics.estimatedCostUsd == null ? "not priced" : `$${metrics.estimatedCostUsd}`}`,
             },
           ].map((c) => (
             <Card key={c.label}>

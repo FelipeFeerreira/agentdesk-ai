@@ -284,7 +284,7 @@ The evaluation suite (`src/lib/eval/`) runs **110 predefined scenarios** across 
 - Tool selection accuracy
 - Escalation correctness
 - Average latency
-- Estimated cost (explicit demo model)
+- AI cost per conversation, **measured** from the provider's `usage` field and the dated prices in `src/lib/ai/pricing.ts` (shows "not measured" when no live LLM call exists — the offline demo uses no tokens)
 
 > **Read the demo score correctly.** In demo mode the suite runs against the deterministic provider, whose rules were written together with these scenarios, so 110/110 is a regression check, not a measure of model quality. The value of the suite is the harness: run it with `DEMO_MODE=false` and a real model to get an honest score.
 
@@ -384,7 +384,6 @@ npm run e2e         # Playwright (requires a running app)
 - Multi-tenant workspaces and organization invites
 - Google Drive ingestion provider
 - Redis-backed queue for high-throughput job processing
-- Real API cost tracking from provider usage endpoints
 
 ---
 
@@ -403,7 +402,7 @@ See the full documentation in [`docs/`](docs/):
 ## What I would do next
 
 - Deploy a public demo with the seeded workspace so reviewers can click through without cloning.
-- Swap the hash-based demo embeddings for a real embedding provider and track API cost per conversation.
+- Swap the hash-based demo embeddings for a real embedding provider.
 - Move the in-process job sweep to a Redis-backed queue and finish the Google Drive ingestion provider.
 
 ## License

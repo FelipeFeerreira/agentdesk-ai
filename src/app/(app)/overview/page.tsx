@@ -28,7 +28,17 @@ export default async function OverviewPage() {
     { label: "Open tickets", value: String(metrics.openTickets), hint: "awaiting action" },
     { label: "Failed workflows", value: String(metrics.failedWorkflows), hint: "failed or dead-letter" },
     { label: "Avg. tool latency", value: `${metrics.averageResponseMs}ms`, hint: "across tool calls" },
-    { label: "Est. AI cost (demo)", value: `$${metrics.estimatedCostUsd}`, hint: "explicit estimate" },
+    {
+      label: "AI cost / conversation",
+      value:
+        metrics.cost.avgCostPerConversationUsd === null
+          ? "not measured"
+          : `$${metrics.cost.avgCostPerConversationUsd.toFixed(4)}`,
+      hint:
+        metrics.cost.measuredConversations === 0
+          ? "no live LLM calls this month (demo provider uses no tokens)"
+          : `measured · ${metrics.cost.pricedConversations} conv. · avg ${metrics.cost.avgTokensPerConversation} tokens`,
+    },
   ];
 
   const maxCount = Math.max(1, ...breakdown.map((b) => b.count));

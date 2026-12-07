@@ -19,7 +19,18 @@ import type {
   LLMProvider,
   StepDecision,
 } from "../types";
+import type { ProviderUsage } from "../types";
 import { SYSTEM_PROMPT } from "../prompt";
+import { costUsd, roundUsd } from "../pricing";
+
+interface RawUsage {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+  prompt_tokens_details?: { cached_tokens?: number } | null;
+  /** DeepSeek extension. */
+  prompt_cache_hit_tokens?: number;
+}
 
 function getClient(): OpenAI | null {
   const key = process.env.OPENAI_API_KEY;
@@ -58,21 +69,36 @@ const INTENTS: { value: Intent; description: string }[] = [
 export class OpenAIProvider implements LLMProvider {
   name = "openai";
   isDemo = false;
-  usage?: { promptTokens: number; completionTokens: number; totalTokens: number };
+  usage?: ProviderUsage;
 
-  private get model() {
+  get model() {
     return process.env.OPENAI_MODEL || "gpt-4o-mini";
   }
 
-  private trackUsage(u?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }) {
+  /**
+   * Record the `usage` block of one response. Cached prompt tokens are read
+   * from `prompt_tokens_details.cached_tokens` (OpenAI) or
+   * `prompt_cache_hit_tokens` (DeepSeek). Cost is priced at call time.
+   */
+  private trackUsage(u?: RawUsage | null, at: Date = new Date()) {
     if (!u) return;
     const promptTokens = u.prompt_tokens ?? 0;
     const completionTokens = u.completion_tokens ?? 0;
+    const cachedPromptTokens = u.prompt_tokens_details?.cached_tokens ?? u.prompt_cache_hit_tokens ?? 0;
     const totalTokens = u.total_tokens ?? promptTokens + completionTokens;
+    const callCost = costUsd(this.model, { promptTokens, cachedPromptTokens, completionTokens }, at);
+    const prev = this.usage;
     this.usage = {
-      promptTokens: (this.usage?.promptTokens ?? 0) + promptTokens,
-      completionTokens: (this.usage?.completionTokens ?? 0) + completionTokens,
-      totalTokens: (this.usage?.totalTokens ?? 0) + totalTokens,
+      calls: (prev?.calls ?? 0) + 1,
+      promptTokens: (prev?.promptTokens ?? 0) + promptTokens,
+      cachedPromptTokens: (prev?.cachedPromptTokens ?? 0) + cachedPromptTokens,
+      completionTokens: (prev?.completionTokens ?? 0) + completionTokens,
+      totalTokens: (prev?.totalTokens ?? 0) + totalTokens,
+      // One unpriced call makes the total unknown, not smaller.
+      costUsd:
+        callCost === null || (prev && prev.costUsd === null)
+          ? null
+          : roundUsd((prev?.costUsd ?? 0) + callCost),
     };
   }
 
@@ -93,7 +119,7 @@ export class OpenAIProvider implements LLMProvider {
       ],
       response_format: { type: "json_object" },
     });
-    this.trackUsage(res.usage);
+    this.trackUsage(res.usage as RawUsage | undefined);
 
     const raw = res.choices[0]?.message?.content ?? "{}";
     try {
@@ -123,7 +149,7 @@ export class OpenAIProvider implements LLMProvider {
       tools: toFunctionDefinition().map((f) => ({ type: "function" as const, function: f })),
       tool_choice: "auto",
     });
-    this.trackUsage(res.usage);
+    this.trackUsage(res.usage as RawUsage | undefined);
 
     const msg = res.choices[0]?.message;
     if (msg?.tool_calls && msg.tool_calls.length > 0) {
@@ -159,7 +185,7 @@ export class OpenAIProvider implements LLMProvider {
       temperature: 0.3,
       messages,
     });
-    this.trackUsage(res.usage);
+    this.trackUsage(res.usage as RawUsage | undefined);
     return res.choices[0]?.message?.content ?? "I'm sorry, I couldn't generate a response.";
   }
 }

@@ -18,6 +18,7 @@ import {
 } from "./lead";
 import { enqueueJob } from "@/lib/automation/jobs";
 import { audit } from "@/lib/observability/audit";
+import { recordConversationUsage } from "./usage";
 
 export interface AgentMessageInput {
   orgId: string;
@@ -89,6 +90,23 @@ export async function handleCustomerMessage(
     return providerFailureResult(input, "AI provider is not configured", e);
   }
 
+  // Every provider call below adds to provider.usage; it is written to the
+  // conversation once, whatever path (reply, escalation, failure) is taken.
+  try {
+    return await runWithProvider(input, provider, organization, customer, history, started);
+  } finally {
+    await recordConversationUsage(input.conversationId, provider);
+  }
+}
+
+async function runWithProvider(
+  input: AgentMessageInput,
+  provider: LLMProvider,
+  organization: ToolContext["organization"],
+  customer: ToolContext["customer"],
+  history: BaseContext["history"],
+  started: number,
+): Promise<AgentResult> {
   let intentResult: BaseContext["intent"];
   try {
     intentResult = await provider.classifyIntent(
@@ -136,7 +154,7 @@ export async function handleCustomerMessage(
   }
 
   // 3) Support tool-calling loop.
-  return runSupportLoop(input, ctx, base, started);
+  return runSupportLoop(input, ctx, base, started, provider);
 }
 
 async function runLeadFlow(
@@ -241,8 +259,8 @@ async function runSupportLoop(
   ctx: ToolContext,
   base: BaseContext,
   started: number,
+  provider: LLMProvider,
 ): Promise<AgentResult> {
-  const provider = getLLMProvider();
   const toolCalls: { name: string; status: string }[] = [];
   let escalated = false;
   let escalationId: string | undefined;
@@ -363,7 +381,12 @@ async function runSupportLoop(
     conversationId: input.conversationId,
     status: "SUCCESS",
     durationMs: Date.now() - started,
-    metadata: { intent: base.intent.intent, tools: toolCalls.map((t) => t.name) },
+    metadata: {
+      intent: base.intent.intent,
+      tools: toolCalls.map((t) => t.name),
+      // Measured provider usage for this message (absent for the demo provider).
+      ...(provider.usage ? { model: provider.model, usage: provider.usage } : {}),
+    },
   });
 
   let status: ConversationStatus = "AI_ACTIVE";

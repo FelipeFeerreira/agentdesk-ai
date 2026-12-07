@@ -65,9 +65,25 @@ export interface AgentStepInput {
 export interface LLMProvider {
   name: string;
   isDemo: boolean;
+  /** Model id sent to the provider (live providers only). */
+  model?: string;
   /** Accumulated token usage across calls (live providers only). */
-  usage?: { promptTokens: number; completionTokens: number; totalTokens: number };
+  usage?: ProviderUsage;
   classifyIntent(message: string, history: string[]): Promise<IntentResult>;
   planStep(input: AgentStepInput): Promise<StepDecision>;
   generateResponse(input: AgentStepInput): Promise<string>;
+}
+
+/**
+ * Token usage as reported by the provider's `usage` field, summed over every
+ * call this provider instance made. `costUsd` is null when the model has no
+ * recorded price (see lib/ai/pricing) — never a guess.
+ */
+export interface ProviderUsage {
+  calls: number;
+  promptTokens: number;
+  cachedPromptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  costUsd: number | null;
 }

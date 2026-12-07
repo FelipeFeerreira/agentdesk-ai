@@ -36,8 +36,8 @@ export interface EvalRunMetrics {
   promptTokens: number;
   completionTokens: number;
   totalTokens: number;
-  /** Transparent token-based estimate, labelled clearly in the UI. */
-  estimatedCostUsd: number;
+  /** US$ from measured tokens and lib/ai/pricing; null = model has no recorded price. */
+  estimatedCostUsd: number | null;
   provider: string;
   mode: "demo" | "live";
 }
@@ -164,7 +164,8 @@ export function aggregateMetrics(
   const promptTokens = provider.usage?.promptTokens ?? 0;
   const completionTokens = provider.usage?.completionTokens ?? 0;
   const totalTokens = promptTokens + completionTokens;
-  const estimatedCostUsd = estimateCost(process.env.OPENAI_MODEL ?? "gpt-4o-mini", promptTokens, completionTokens);
+  // Demo provider: no tokens, no cost. Live: priced per call at call time.
+  const estimatedCostUsd = provider.usage ? provider.usage.costUsd : 0;
 
   return {
     total,
@@ -184,17 +185,6 @@ export function aggregateMetrics(
     provider: provider.name,
     mode: provider.isDemo ? "demo" : "live",
   };
-}
-
-/** Transparent cost estimate from actual token usage. Rates are labelled estimates. */
-function estimateCost(model: string, promptTokens: number, completionTokens: number): number {
-  const rates: Record<string, { input: number; output: number }> = {
-    "gpt-4o-mini": { input: 0.15, output: 0.6 },
-    "gpt-4o": { input: 2.5, output: 10 },
-  };
-  const r = rates[model] ?? { input: 0.15, output: 0.6 };
-  const costUsd = (promptTokens / 1_000_000) * r.input + (completionTokens / 1_000_000) * r.output;
-  return Number(costUsd.toFixed(6));
 }
 
 function round(n: number): number {

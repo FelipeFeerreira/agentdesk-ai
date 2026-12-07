@@ -257,6 +257,14 @@ model Conversation {
   aiConfidence    Float?
   escalationReason String?
   tags            String             @default("[]") // JSON string[]
+  // Measured LLM usage for this conversation, summed from the provider's
+  // per-response `usage` field. Zero for the offline demo provider.
+  llmModel         String?
+  llmCalls         Int                @default(0)
+  promptTokens     Int                @default(0)
+  completionTokens Int                @default(0)
+  // US$ from lib/ai/pricing; null when a call used a model with no recorded price.
+  costUsd          Float?             @default(0)
   resolvedAt      DateTime?
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
