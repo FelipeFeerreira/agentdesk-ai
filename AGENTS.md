@@ -135,3 +135,11 @@ Keep changes narrow. Preserve the user's uncommitted work. Ask before destructiv
 A milestone is complete only when: the demo starts from documented steps; the central chat/support/sales workflow genuinely works; mock/live status is unambiguous; no critical auth/data-leak/side-effect issue remains known; CI/test/build results are recorded; screenshots are real; the README includes exact setup, a safe public demo if available, limitations and architecture; and the Upwork case study makes only verified claims.
 
 In the final response always include: what changed, why, exact checks run with pass/fail/not-run status, screenshot/deployment evidence, and remaining risks. Do not claim repository changes have been pushed until the remote commit/PR is confirmed.
+
+## Anti-slop (regra de 09/12/2026)
+
+- Código que só "funciona" não passa: antes de dizer pronto, varredura de slop (import/variável sem uso, `any` evitável, número mágico repetido, `catch` que engole erro, regra duplicada, teste ausente em caminho de dinheiro ou dado persistido), com a saída no relatório.
+- Regra que se repete vira configuração no build (linter/checkstyle), com erro indicando arquivo e linha — não comentário de revisão.
+- Refatoração estrutural começa com relatório de acoplamento (quem depende de quem) e diagrama antes/depois.
+- Pedido vago não vira implementação: até três perguntas, cada uma com a resposta recomendada.
+- Skill local `limpeza-de-slop-e-revisao` traz o procedimento completo.
