@@ -90,10 +90,10 @@ Results below were produced locally against the seeded SQLite demo. Run the same
 | --- | --- | --- |
 | Lint | `npm run lint` | ✅ pass (0 errors) |
 | Types | `npm run typecheck` | ✅ pass |
-| Unit / integration | `npm run test` | ✅ 104 passed (16 files) |
+| Unit / integration | `npm run test` | ✅ 160 passed (29 files) |
 | Production build | `npm run build` | ✅ pass |
 | End-to-end | `npm run e2e` | ✅ 4 passed (login, hero flow, escalation, duplicate-message) |
-| Screenshots | `npm run screenshots` | ✅ 17 real captures in `docs/screenshots/` |
+| Screenshots | `npm run screenshots` | ✅ 30 real captures in `docs/screenshots/` |
 
 Live-model evaluation (`DEMO_MODE=false` + `OPENAI_API_KEY`) and live HubSpot/WhatsApp/n8n/PostgreSQL verification are **not** run here — they require external credentials and are documented in [`docs/`](docs/).
 
