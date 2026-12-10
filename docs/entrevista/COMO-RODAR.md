@@ -14,6 +14,10 @@ npm run dev
 
 Abrir http://localhost:3000.
 
+Se a porta 3000 já estiver em uso (outra coisa rodando no PC), rode `PORT=3010 npm run dev` e abra http://localhost:3010.
+
+Verificado em 10/12/2026 num clone limpo: `npm ci`, `prisma db push`, `db:seed` e `build` passam, e `/`, `/chat` e `/login` respondem 200.
+
 | Login | E-mail | Senha |
 | --- | --- | --- |
 | Admin | admin@agentdesk.ai | admin123 |
