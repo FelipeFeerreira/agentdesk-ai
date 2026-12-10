@@ -43,7 +43,7 @@ npm run dev:demo       # http://localhost:3005
 - Admin opens populated: 6 conversations, 1 open approval (#4703), 9 leads across all five
   stages, 7 tickets (every priority, five statuses), 1 evaluation run. Leads and tickets are
   synthetic ("Demo …" companies); tickets point at real orders.
-- 150 automated tests; the prompt-injection tests fail if the refund limit is removed.
+- 161 automated tests; the prompt-injection tests fail if the refund limit is removed.
 
 **Do not say**
 

@@ -312,7 +312,11 @@ export const tools: ToolDefinition[] = [
       const settings = parseSettings(ctx.organization.settings);
       const threshold = settings.business.refundApprovalThresholdUsd * 100;
 
-      if (a.amountCents > threshold) {
+      // The threshold guards the order, not the single call: two refunds of
+      // R$80 on the same order must not slip past a R$100 limit between them.
+      const projectedCents = order.refundedCents + a.amountCents;
+
+      if (projectedCents > threshold) {
         return {
           ok: false,
           error: "Refund exceeds approval threshold.",
@@ -321,6 +325,8 @@ export const tools: ToolDefinition[] = [
             action: "refund",
             orderNumber: a.orderNumber,
             amountCents: a.amountCents,
+            alreadyRefundedCents: order.refundedCents,
+            projectedRefundedCents: projectedCents,
             thresholdCents: threshold,
             // Single-currency workspace: the threshold applies in the order's currency.
             currency: order.currency,

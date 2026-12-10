@@ -191,6 +191,27 @@ describe("tool execution (refund threshold + escalation)", () => {
     expect(order?.status).toBe("REFUNDED");
   });
 
+  it("a second refund that crosses the threshold in total requires approval", async () => {
+    const before = await prisma.order.findUnique({
+      where: { orgId_orderNumber: { orgId: ctx.orgId, orderNumber: "4582" } },
+    });
+    expect(before?.refundedCents).toBe(4900); // from the partial refund above
+
+    const result = await getTool("refund_order")!.execute(
+      { orderNumber: "4582", amountCents: 6000 }, // 4900 + 6000 = 10900 > 10000
+      ctx,
+    );
+    expect(result.ok).toBe(false);
+    const data = result.data as { requiresApproval: boolean; projectedRefundedCents: number };
+    expect(data.requiresApproval).toBe(true);
+    expect(data.projectedRefundedCents).toBe(10900);
+
+    const after = await prisma.order.findUnique({
+      where: { orgId_orderNumber: { orgId: ctx.orgId, orderNumber: "4582" } },
+    });
+    expect(after?.refundedCents).toBe(4900); // nothing moved
+  });
+
   it("escalate_to_human creates an escalation and flags the conversation", async () => {
     const result = await getTool("escalate_to_human")!.execute(
       { reason: "Customer requested a human", summary: "Wants to speak to a person." },

@@ -90,7 +90,7 @@ Results below were produced locally against the seeded SQLite demo. Run the same
 | --- | --- | --- |
 | Lint | `npm run lint` | ✅ pass (0 errors) |
 | Types | `npm run typecheck` | ✅ pass |
-| Unit / integration | `npm run test` | ✅ 160 passed (29 files) |
+| Unit / integration | `npm run test` | ✅ 161 passed (29 files) |
 | Production build | `npm run build` | ✅ pass |
 | End-to-end | `npm run e2e` | ✅ 4 passed (login, hero flow, escalation, duplicate-message) |
 | Screenshots | `npm run screenshots` | ✅ 30 real captures in `docs/screenshots/` |

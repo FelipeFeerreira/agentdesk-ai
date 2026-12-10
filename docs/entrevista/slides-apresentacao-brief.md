@@ -26,7 +26,7 @@ Escrito pelo Ditador em 08/12/2026. Quem monta: Ideinhas. Idioma do deck: **ingl
 
 ## Slides (11)
 
-1. **Capa** — nome, "AgentDesk — support agent for e-commerce orders", uma frase: *"It reads real order data, acts through typed tools, and never moves money alone."*
+1. **Capa** — nome, "AgentDesk — support agent for e-commerce orders", uma frase: *"It reads real order data, acts through typed tools, and asks a human before any refund above the limit."*
 2. **What I'll show in 10 minutes** — três perguntas que o deck responde: o que ele faz / o que impede ele de errar / o que ainda não está pronto. (Dizer a agenda em voz alta tira a ansiedade dele.)
 3. **The problem** — as três perguntas que enchem o suporte de e-commerce ("where is my order", "I want a refund", "do you have it in stock"); custo de responder errado.
 4. **What it is** — diagrama de uma linha: chat → ferramentas tipadas (**order status com item em falta, refund, knowledge search**; não existe ferramenta de estoque — as 8 são order status, customer profile, knowledge search, ticket, lead, meeting, escalate, refund) → motor de política → aprovação humana → trilha de auditoria.
