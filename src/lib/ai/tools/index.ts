@@ -341,8 +341,7 @@ export const tools: ToolDefinition[] = [
 
       return ok({
         orderNumber: a.orderNumber,
-        // This refund. Previously only the running total was returned, and
-        // replies reported it as if it were the amount just refunded.
+        // Amount of this call only; totalRefundedCents below is the running total.
         amountCents: a.amountCents,
         // Running total refunded on the order after this refund.
         totalRefundedCents: outcome.refundedCents,
@@ -361,6 +360,9 @@ export const tools: ToolDefinition[] = [
 // ---------------------------------------------------------------------------
 // Lead scoring (transparent rules)
 // ---------------------------------------------------------------------------
+
+const NEED_PATTERN = /automation|ai|customer support|support|agent|helpdesk/i;
+const NO_BUDGET_PATTERN = /none|no budget/i;
 
 /**
  * Transparent lead scoring from the fields the qualification flow actually
@@ -381,8 +383,8 @@ export function scoreLead(a: {
   if (a.companySize && a.companySize >= 10) score += 1;
   if (a.problem && a.problem.trim().length > 10) score += 1;
   // An explicit support/automation need in the problem statement is a strong signal.
-  if (a.problem && /automation|ai|customer support|support|agent|helpdesk/i.test(a.problem)) score += 1;
-  if (a.budgetRange && !/none|no budget/i.test(a.budgetRange)) score += 1;
+  if (a.problem && NEED_PATTERN.test(a.problem)) score += 1;
+  if (a.budgetRange && !NO_BUDGET_PATTERN.test(a.budgetRange)) score += 1;
   if (a.timeline) score += 1;
   return score;
 }
@@ -393,8 +395,8 @@ export function leadScoreBreakdown(a: Record<string, unknown>): Record<string, n
     hasCompany: a.company ? 1 : 0,
     companySizeOk: a.companySize && (a.companySize as number) >= 10 ? 1 : 0,
     problemDescribed: a.problem && String(a.problem).trim().length > 10 ? 1 : 0,
-    problemMatchesNeed: a.problem && /automation|ai|customer support|support|agent|helpdesk/i.test(String(a.problem)) ? 1 : 0,
-    budgetKnown: a.budgetRange && !/none|no budget/i.test(String(a.budgetRange)) ? 1 : 0,
+    problemMatchesNeed: a.problem && NEED_PATTERN.test(String(a.problem)) ? 1 : 0,
+    budgetKnown: a.budgetRange && !NO_BUDGET_PATTERN.test(String(a.budgetRange)) ? 1 : 0,
     timelineKnown: a.timeline ? 1 : 0,
   };
 }
