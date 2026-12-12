@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { PrismaClient } from "@prisma/client";
@@ -16,8 +17,15 @@ const FILE = `seed-ids-${process.pid}-${Date.now()}.db`;
 const URL_ = `file:./.test-dbs/${FILE}`;
 const env = { ...process.env, DATABASE_URL: URL_ };
 
-function run(args: string[]) {
-  execFileSync(process.execPath, args, { env, stdio: "pipe" });
+const execFileAsync = promisify(execFile);
+
+/**
+ * Async on purpose: the seed takes minutes. A synchronous call blocks the
+ * worker's event loop, and Vitest then reports "Timeout calling onTaskUpdate"
+ * even when every assertion passed.
+ */
+async function run(args: string[]) {
+  await execFileAsync(process.execPath, args, { env, timeout: 240_000 });
 }
 
 async function snapshotIds() {
@@ -41,11 +49,11 @@ describe("demo seed keeps stable ids across reseeds", () => {
 
   beforeAll(async () => {
     mkdirSync(DIR, { recursive: true });
-    run([resolve("node_modules/prisma/build/index.js"), "db", "push", "--skip-generate", "--accept-data-loss"]);
+    await run([resolve("node_modules/prisma/build/index.js"), "db", "push", "--skip-generate", "--accept-data-loss"]);
     const tsx = resolve("node_modules/tsx/dist/cli.mjs");
-    run([tsx, "prisma/seed.ts"]);
+    await run([tsx, "prisma/seed.ts"]);
     first = await snapshotIds();
-    run([tsx, "prisma/seed.ts"]);
+    await run([tsx, "prisma/seed.ts"]);
     second = await snapshotIds();
   }, 240_000);
 
