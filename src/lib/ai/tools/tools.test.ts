@@ -226,3 +226,51 @@ describe("tool execution (refund threshold + escalation)", () => {
     expect(escalation?.reason).toBe("Customer requested a human");
   });
 });
+
+describe("refund threshold under concurrent requests", () => {
+  let ctx: ToolContext;
+
+  beforeAll(async () => {
+    const org = await prisma.organization.create({
+      data: {
+        name: "Refund Race Org",
+        slug: `refund-race-${Date.now()}`,
+        settings: serializeSettings(defaultSettings), // threshold $100 = 10000 cents
+      },
+    });
+    const customer = await prisma.customer.create({
+      data: { orgId: org.id, name: "Race Customer", email: "race@example.com", externalId: "web_race" },
+    });
+    await prisma.order.create({
+      data: { orgId: org.id, customerId: customer.id, orderNumber: "7001", status: "PROCESSING", totalCents: 79900, placedAt: new Date(), items: "[]" },
+    });
+    const conversation = await prisma.conversation.create({
+      data: { orgId: org.id, customerId: customer.id, channel: "WEB" },
+    });
+    ctx = { orgId: org.id, organization: org, customer, conversationId: conversation.id };
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it("two parallel refunds, each under the limit but over it together: exactly one executes, the other escalates", async () => {
+    const refund = getTool("refund_order")!;
+    const [a, b] = await Promise.all([
+      refund.execute({ orderNumber: "7001", amountCents: 6000 }, ctx),
+      refund.execute({ orderNumber: "7001", amountCents: 6000 }, ctx),
+    ]);
+
+    const results = [a, b];
+    const executed = results.filter((r) => r.ok);
+    const escalated = results.filter((r) => !r.ok && (r.data as { requiresApproval?: boolean })?.requiresApproval);
+    expect(executed).toHaveLength(1);
+    expect(escalated).toHaveLength(1);
+    expect((escalated[0].data as { projectedRefundedCents: number }).projectedRefundedCents).toBe(12000);
+
+    const order = await prisma.order.findUnique({
+      where: { orgId_orderNumber: { orgId: ctx.orgId, orderNumber: "7001" } },
+    });
+    expect(order?.refundedCents).toBe(6000); // only the executed refund was recorded
+  });
+});

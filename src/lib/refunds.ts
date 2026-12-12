@@ -19,6 +19,8 @@ export interface RefundOutcome {
   refundedCents?: number;
   remainingCents?: number;
   status?: string;
+  /** True when the order changed between the caller's read and this write. */
+  concurrent?: boolean;
 }
 
 /**
@@ -30,7 +32,14 @@ export interface RefundOutcome {
  */
 export async function applyRefund(
   tx: Prisma.TransactionClient,
-  input: { orgId: string; orderNumber: string; amountCents: number; customerId?: string },
+  input: {
+    orgId: string;
+    orderNumber: string;
+    amountCents: number;
+    customerId?: string;
+    /** The refundedCents the caller's decision was based on; the write is refused if it moved. */
+    expectedRefundedCents?: number;
+  },
 ): Promise<RefundOutcome> {
   const order = await tx.order.findUnique({
     where: { orgId_orderNumber: { orgId: input.orgId, orderNumber: input.orderNumber } },
@@ -41,6 +50,10 @@ export async function applyRefund(
   }
   if (order.status === "CANCELLED") {
     return { ok: false, error: `Order ${order.orderNumber} is cancelled and cannot be refunded.` };
+  }
+
+  if (input.expectedRefundedCents !== undefined && input.expectedRefundedCents !== order.refundedCents) {
+    return { ok: false, concurrent: true, error: "Order was modified concurrently; please retry." };
   }
 
   const remaining = order.totalCents - order.refundedCents;
@@ -62,7 +75,7 @@ export async function applyRefund(
     data: { refundedCents: newRefunded, status: newStatus },
   });
   if (res.count === 0) {
-    return { ok: false, error: "Order was modified concurrently; please retry." };
+    return { ok: false, concurrent: true, error: "Order was modified concurrently; please retry." };
   }
 
   return {

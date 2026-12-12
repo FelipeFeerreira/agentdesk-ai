@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { retrieveChunks } from "@/lib/rag/vectorstore";
 import { parseSettings } from "@/lib/settings";
 import { enqueueJob } from "@/lib/automation/jobs";
-import { applyRefund } from "@/lib/refunds";
+import { applyRefund, type RefundOutcome } from "@/lib/refunds";
 import type { ToolContext, ToolDefinition, ToolResult } from "../types";
 import type { LeadStatus } from "@prisma/client";
 import { isDemoMode, DEMO_SHOPPER_EXTERNAL_ID, SEEDED_DEMO_CUSTOMER_PREFIX } from "@/lib/security/mode";
@@ -294,68 +294,107 @@ export const tools: ToolDefinition[] = [
     }),
     execute: async (args, ctx) => {
       const a = args as { orderNumber: string; amountCents: number; reason?: string };
-      const order = await prisma.order.findUnique({
+      const pre = await prisma.order.findUnique({
         where: { orgId_orderNumber: { orgId: ctx.orgId, orderNumber: a.orderNumber } },
       });
-      // Ownership + existence are indistinguishable to the caller.
-      if (!order || !(await canAccessOrder(order, ctx))) {
+      // Ownership + existence are indistinguishable to the caller. Ownership
+      // never changes, so checking it on the pre-read is enough.
+      if (!pre || !(await canAccessOrder(pre, ctx))) {
         return err(`No order found with number "${a.orderNumber}".`);
-      }
-      if (order.status === "CANCELLED") {
-        return err(`Order ${order.orderNumber} is cancelled and cannot be refunded.`);
-      }
-      const remaining = order.totalCents - order.refundedCents;
-      if (remaining <= 0) {
-        return err(`Order ${order.orderNumber} is already fully refunded.`);
       }
 
       const settings = parseSettings(ctx.organization.settings);
       const threshold = settings.business.refundApprovalThresholdUsd * 100;
 
-      // The threshold guards the order, not the single call: two refunds of
-      // R$80 on the same order must not slip past a R$100 limit between them.
-      const projectedCents = order.refundedCents + a.amountCents;
+      // The limit guards the order, not the single call: two refunds of R$80
+      // on the same order must not both pass a R$100 limit. The decision reads
+      // the order inside the same transaction as the write, and applyRefund
+      // refuses the write if refundedCents moved since that read. A lost race
+      // is retried, so the second call sees the committed total and escalates.
+      for (let attempt = 1; attempt <= MAX_REFUND_ATTEMPTS; attempt++) {
+        const outcome = await prisma.$transaction(async (tx): Promise<RefundDecision> => {
+          const order = await tx.order.findUnique({
+            where: { orgId_orderNumber: { orgId: ctx.orgId, orderNumber: a.orderNumber } },
+          });
+          if (!order) return { kind: "error", message: `No order found with number "${a.orderNumber}".` };
+          if (order.status === "CANCELLED") {
+            return { kind: "error", message: `Order ${order.orderNumber} is cancelled and cannot be refunded.` };
+          }
+          const remaining = order.totalCents - order.refundedCents;
+          if (remaining <= 0) {
+            return { kind: "error", message: `Order ${order.orderNumber} is already fully refunded.` };
+          }
 
-      if (projectedCents > threshold) {
-        return {
-          ok: false,
-          error: "Refund exceeds approval threshold.",
-          data: {
-            requiresApproval: true,
-            action: "refund",
-            orderNumber: a.orderNumber,
+          const projectedCents = order.refundedCents + a.amountCents;
+          if (projectedCents > threshold) {
+            return {
+              kind: "approval",
+              data: {
+                requiresApproval: true,
+                action: "refund",
+                orderNumber: a.orderNumber,
+                amountCents: a.amountCents,
+                alreadyRefundedCents: order.refundedCents,
+                projectedRefundedCents: projectedCents,
+                thresholdCents: threshold,
+                // Single-currency workspace: the threshold applies in the order's currency.
+                currency: order.currency,
+              },
+            };
+          }
+
+          const applied = await applyRefund(tx, {
+            orgId: ctx.orgId,
+            orderNumber: order.orderNumber,
             amountCents: a.amountCents,
-            alreadyRefundedCents: order.refundedCents,
-            projectedRefundedCents: projectedCents,
-            thresholdCents: threshold,
-            // Single-currency workspace: the threshold applies in the order's currency.
-            currency: order.currency,
-          },
-        };
+            expectedRefundedCents: order.refundedCents,
+          });
+          if (applied.concurrent) return { kind: "retry" };
+          if (!applied.ok) return { kind: "error", message: applied.error ?? "Refund failed." };
+          return { kind: "applied", outcome: applied, currency: order.currency };
+        });
+
+        if (outcome.kind === "retry") continue;
+        if (outcome.kind === "error") return err(outcome.message);
+        if (outcome.kind === "approval") {
+          return { ok: false, error: "Refund exceeds approval threshold.", data: outcome.data };
+        }
+        return refundSuccess(a.orderNumber, a.amountCents, outcome.outcome, outcome.currency);
       }
-
-      const outcome = await prisma.$transaction((tx) =>
-        applyRefund(tx, { orgId: ctx.orgId, orderNumber: order.orderNumber, amountCents: a.amountCents }),
-      );
-      if (!outcome.ok) return err(outcome.error ?? "Refund failed.");
-
-      return ok({
-        orderNumber: a.orderNumber,
-        // Amount of this call only; totalRefundedCents below is the running total.
-        amountCents: a.amountCents,
-        // Running total refunded on the order after this refund.
-        totalRefundedCents: outcome.refundedCents,
-        /** @deprecated same as totalRefundedCents; kept for existing consumers. */
-        refundedCents: outcome.refundedCents,
-        remainingCents: outcome.remainingCents,
-        status: outcome.status,
-        currency: order.currency,
-        // Demo refunds are simulations — no real payment is issued.
-        simulated: isDemoMode(),
-      });
+      return err("Order was modified concurrently; please retry.");
     },
   },
 ];
+
+const MAX_REFUND_ATTEMPTS = 3;
+
+type RefundDecision =
+  | { kind: "error"; message: string }
+  | { kind: "approval"; data: Record<string, unknown> }
+  | { kind: "retry" }
+  | { kind: "applied"; outcome: RefundOutcome; currency: string };
+
+function refundSuccess(
+  orderNumber: string,
+  amountCents: number,
+  outcome: RefundOutcome,
+  currency: string,
+): ToolResult {
+  return ok({
+    orderNumber,
+    // Amount of this call only; totalRefundedCents below is the running total.
+    amountCents,
+    // Running total refunded on the order after this refund.
+    totalRefundedCents: outcome.refundedCents,
+    /** @deprecated same as totalRefundedCents; kept for existing consumers. */
+    refundedCents: outcome.refundedCents,
+    remainingCents: outcome.remainingCents,
+    status: outcome.status,
+    currency,
+    // Demo refunds are simulations — no real payment is issued.
+    simulated: isDemoMode(),
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Lead scoring (transparent rules)

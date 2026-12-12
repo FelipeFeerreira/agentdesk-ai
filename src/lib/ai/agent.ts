@@ -462,6 +462,9 @@ async function runTool(
   if (!parsed.success) {
     validationError = parsed.error.issues.map((i) => i.message).join("; ");
     args = {};
+  } else {
+    // Zod output: defaults applied and strings trimmed, as the schema promises.
+    args = parsed.data;
   }
 
   let result: ToolResult;
