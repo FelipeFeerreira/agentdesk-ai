@@ -143,6 +143,27 @@ describe("receipt identity (exact association)", () => {
     expect(after).toBe(before);
   });
 
+/**
+ * SQLite allows a single writer. Firing two requests in the same millisecond
+ * makes one of them wait for the write lock, and Prisma surfaces that wait as
+ * a socket timeout instead of SQLITE_BUSY. Production runs PostgreSQL, so this
+ * retry exists only to keep the concurrency assertion meaningful in tests.
+ */
+async function withBusyRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  let lastError: unknown;
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      return await fn();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/Socket timeout|SQLITE_BUSY|database is locked/i.test(message)) throw error;
+      lastError = error;
+      await new Promise((r) => setTimeout(r, 250 * (i + 1)));
+    }
+  }
+  throw lastError;
+}
+
   it("processes a concurrent duplicate exactly once", async () => {
     const args = {
       orgId,
@@ -151,7 +172,10 @@ describe("receipt identity (exact association)", () => {
       content: "What is your refund policy?",
       clientMessageId: "concurrent-1",
     };
-    const [a, b] = await Promise.all([handleIncomingMessage(args), handleIncomingMessage(args)]);
+    const [a, b] = await Promise.all([
+      withBusyRetry(() => handleIncomingMessage(args)),
+      withBusyRetry(() => handleIncomingMessage(args)),
+    ]);
 
     const processed = [a, b].filter((r) => !r.duplicate && !r.inProgress && !r.conflict);
     expect(processed.length).toBe(1);
